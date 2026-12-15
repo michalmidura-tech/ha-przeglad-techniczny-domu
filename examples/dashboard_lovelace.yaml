@@ -1,0 +1,127 @@
+# Kolorowy dashboard Home Assistant (widok Sekcje) dla integracji Przegląd Techniczny Domu
+type: grid
+cards:
+  - type: heading
+    heading: Przegląd Techniczny Domu
+    heading_style: title
+    icon: mdi:clipboard-check-multiple
+
+  - type: markdown
+    title: Status terminów (Prawo budowlane)
+    grid_options:
+      columns: 12
+    content: >-
+      {% set ents = integration_entities('przeglad_domu_pl') | select('match', '^sensor\.') | list %}
+      {% set ns = namespace(rows=[], po_terminie=0, wkrotce=0) %}
+      {% for e in ents %}
+        {% set d = states(e) | int(9999) %}
+        {% if d != 9999 %}
+          {% set status = state_attr(e, 'status') %}
+          {% if d < 0 %}{% set ns.po_terminie = ns.po_terminie + 1 %}
+          {% elif status == 'Zbliża się termin' %}{% set ns.wkrotce = ns.wkrotce + 1 %}{% endif %}
+          {% set ns.rows = ns.rows + [{
+            'dni': d,
+            'nazwa': state_attr(e, 'friendly_name') | replace(' Dni do przeglądu', ''),
+            'termin': state_attr(e, 'nastepny_przeglad'),
+            'status': status
+          }] %}
+        {% endif %}
+      {% endfor %}
+      {% if ns.po_terminie > 0 %}
+      🔴 **Uwaga: {{ ns.po_terminie }} przegląd(y) po terminie!**
+      {% elif ns.wkrotce > 0 %}
+      🟠 **Zbliża się termin dla {{ ns.wkrotce }} przeglądu(ów).**
+      {% else %}
+      🟢 **Wszystkie przeglądy domu są aktualne.**
+      {% endif %}
+
+      | | Przegląd | Termin | Zostało |
+      |:-:|:--|:-:|:-:|
+      {% for r in ns.rows | sort(attribute='dni') -%}
+      {% set ikona = '🔴' if r.dni < 0 else ('🟠' if r.status == 'Zbliża się termin' else '🟢') -%}
+      | {{ ikona }} | **{{ r.nazwa }}** | {{ r.termin }} | **{{ r.dni }} dni** |
+      {% endfor %}
+
+  - type: tile
+    entity: sensor.przeglad_przewodow_kominowych_dni_do_przegladu
+    name: Kominy (CEEB)
+    icon: mdi:fireplace
+    color: deep-orange
+    state_content:
+      - state
+      - nastepny_przeglad
+    grid_options:
+      columns: 6
+
+  - type: tile
+    entity: sensor.przeglad_instalacji_gazowej_dni_do_przegladu
+    name: Instalacja gazowa
+    icon: mdi:gas-burner
+    color: amber
+    state_content:
+      - state
+      - nastepny_przeglad
+    grid_options:
+      columns: 6
+
+  - type: tile
+    entity: sensor.pomiary_elektryczne_i_odgromowe_dni_do_przegladu
+    name: Elektryka (5 lat)
+    icon: mdi:flash-triangle
+    color: indigo
+    state_content:
+      - state
+      - nastepny_przeglad
+    grid_options:
+      columns: 6
+
+  - type: tile
+    entity: sensor.przeglad_5_letni_ogolnobudowlany_dni_do_przegladu
+    name: Budowlany (5 lat)
+    icon: mdi:home-search
+    color: teal
+    state_content:
+      - state
+      - nastepny_przeglad
+    grid_options:
+      columns: 6
+
+  - type: tile
+    entity: sensor.zbiornik_lpg_rewizja_zewnetrzna_udt_dni_do_przegladu
+    name: Zbiornik LPG (UDT)
+    icon: mdi:propane-tank
+    color: purple
+    state_content:
+      - state
+      - nastepny_przeglad
+    grid_options:
+      columns: 6
+
+  - type: tile
+    entity: sensor.instalacje_ochrony_srodowiska_dni_do_przegladu
+    name: Ochrona środowiska
+    icon: mdi:water-check
+    color: light-blue
+    state_content:
+      - state
+      - nastepny_przeglad
+    grid_options:
+      columns: 6
+
+  - type: entities
+    title: Zaktualizuj datę ostatniego przeglądu
+    grid_options:
+      columns: 12
+    entities:
+      - entity: date.przeglad_przewodow_kominowych_ostatni_przeglad
+        name: Kominy
+      - entity: date.przeglad_instalacji_gazowej_ostatni_przeglad
+        name: Gaz
+      - entity: date.pomiary_elektryczne_i_odgromowe_ostatni_przeglad
+        name: Elektryka i odgromówka
+      - entity: date.przeglad_5_letni_ogolnobudowlany_ostatni_przeglad
+        name: Ogólnobudowlany (5-letni)
+      - entity: date.zbiornik_lpg_rewizja_zewnetrzna_udt_ostatni_przeglad
+        name: Zbiornik LPG (UDT)
+      - entity: date.instalacje_ochrony_srodowiska_ostatni_przeglad
+        name: Ochrona środowiska

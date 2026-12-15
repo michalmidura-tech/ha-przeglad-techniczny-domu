@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Choose inspection type",
+        "description": "Select a Polish building law template or create a custom inspection.",
+        "data": {
+          "inspection_type": "Inspection type"
+        }
+      },
+      "details": {
+        "title": "Inspection details",
+        "description": "Set the last inspection date, warning lead time (default 40 days), and contractor details.",
+        "data": {
+          "name": "Inspection name",
+          "last_date": "Last inspection date",
+          "interval_months": "Interval (months)",
+          "warning_days": "Warn days before due date",
+          "legal_basis": "Legal basis / description",
+          "contractor": "Contractor (optional)",
+          "phone": "Contractor phone (optional)",
+          "email": "Contractor email (optional)",
+          "price": "Last price in PLN (optional)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Edit technical inspection",
+        "description": "Update interval, warning threshold, price, or contractor contact details.",
+        "data": {
+          "name": "Inspection name",
+          "interval_months": "Interval (months)",
+          "warning_days": "Warn days before due date",
+          "legal_basis": "Legal basis / description",
+          "contractor": "Contractor",
+          "phone": "Contractor phone",
+          "email": "Contractor email",
+          "price": "Price (PLN)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Wybierz rodzaj przeglądu",
+        "description": "Wybierz szablon zgodny z polskim Prawem budowlanym lub utwórz własny wpis.",
+        "data": {
+          "inspection_type": "Rodzaj przeglądu"
+        }
+      },
+      "details": {
+        "title": "Szczegóły przeglądu",
+        "description": "Ustaw datę ostatniej kontroli, wyprzedzenie alertu (domyślnie 40 dni) oraz dane wykonawcy.",
+        "data": {
+          "name": "Nazwa przeglądu",
+          "last_date": "Data ostatniego przeglądu",
+          "interval_months": "Częstotliwość (w miesiącach)",
+          "warning_days": "Ostrzegaj na ile dni przed terminem",
+          "legal_basis": "Podstawa prawna / opis",
+          "contractor": "Wykonawca (opcjonalnie)",
+          "phone": "Telefon wykonawcy (opcjonalnie)",
+          "email": "E-mail wykonawcy (opcjonalnie)",
+          "price": "Ostatnia cena w PLN (opcjonalnie)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Edycja przeglądu technicznego",
+        "description": "Zaktualizuj interwał, próg ostrzegania, cenę lub dane kontaktowe wykonawcy.",
+        "data": {
+          "name": "Nazwa przeglądu",
+          "interval_months": "Częstotliwość (w miesiącach)",
+          "warning_days": "Ostrzegaj na ile dni przed terminem",
+          "legal_basis": "Podstawa prawna / opis",
+          "contractor": "Wykonawca",
+          "phone": "Telefon wykonawcy",
+          "email": "E-mail wykonawcy",
+          "price": "Cena przeglądu (PLN)"
+        }
+      }
+    }
+  }
+}

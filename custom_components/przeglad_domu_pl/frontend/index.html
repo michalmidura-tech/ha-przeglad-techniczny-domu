@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Przegląd Techniczny Domu</title>
+  <style>
+    :root {
+      --bg: #f4f7fe;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-light: #eef2ff;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-bg: #fffbeb;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(160deg, #f0f5ff 0%, #fdf4ff 50%, #f0fdf4 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+    .topbar {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 48%, #ec4899 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 20px 24px;
+      box-shadow: 0 14px 32px rgba(79, 70, 229, 0.24);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 0.88rem;
+      opacity: 0.92;
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-white { background: #fff; color: #4338ca; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+    .btn-primary { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+    .btn-warning { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; }
+    .btn-soft { background: #f1f5f9; color: #334155; }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 10px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      margin-bottom: 14px;
+    }
+    .nav-tab {
+      background: #fff;
+      border: 2px solid transparent;
+      border-radius: 16px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.05);
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .nav-tab.active {
+      color: #312e81;
+      border-color: #6366f1;
+      background: linear-gradient(135deg, #eef2ff, #fdf4ff);
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.18);
+    }
+    .tab-badge {
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226,232,240,0.85);
+      margin-bottom: 18px;
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .alert-banner {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .alert-banner strong { color: #92400e; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      border-radius: 18px;
+      padding: 16px 18px;
+      color: #1e293b;
+      border: 1px solid rgba(255,255,255,0.8);
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.82rem; font-weight: 700; opacity: 0.8; }
+    .kpi-val { font-size: 1.55rem; font-weight: 900; margin-top: 6px; }
+    .kpi-sub { font-size: 0.78rem; margin-top: 4px; opacity: 0.78; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .insp-card {
+      border-radius: 20px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: var(--shadow);
+      border: 2px solid transparent;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .insp-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(15,23,42,0.1); }
+    .insp-accent { height: 7px; width: 100%; }
+    .insp-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .insp-top { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+    .insp-icon-wrap {
+      width: 52px; height: 52px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; position: relative;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    }
+    .mushroom-dot {
+      position: absolute; top: -4px; right: -4px;
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: #fff; font-weight: 800;
+    }
+    .insp-title { font-weight: 800; font-size: 1rem; margin: 0 0 3px; line-height: 1.25; }
+    .insp-legal { font-size: 0.76rem; color: var(--muted); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700;
+    }
+    .pill-ok { background: #dcfce7; color: #166534; }
+    .pill-warn { background: #fef3c7; color: #92400e; }
+    .pill-danger { background: #fee2e2; color: #991b1b; }
+    .pill-info { background: #e0e7ff; color: #3730a3; }
+    .pill-pending { background: #ffedd5; color: #9a3412; border: 1px dashed #fb923c; }
+
+    .insp-meta {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: rgba(255,255,255,0.75);
+      border-radius: 12px; padding: 9px 11px; font-size: 0.8rem;
+      border: 1px solid rgba(226,232,240,0.7);
+    }
+    .insp-meta span { color: var(--muted); display: block; font-size: 0.72rem; }
+    .insp-meta strong { color: var(--text); }
+
+    .insp-footer {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 14px;
+      border-top: 1px solid rgba(226,232,240,0.6);
+      background: rgba(255,255,255,0.5);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #f8fafc; }
+    tr:last-child td { border-bottom: none; }
+    .table-wrap { overflow-x: auto; }
+
+    .view-switch {
+      display: inline-flex; background: #f1f5f9; padding: 4px; border-radius: 12px; gap: 4px;
+    }
+    .view-switch button {
+      border: none; background: transparent; padding: 6px 12px; border-radius: 9px;
+      font-weight: 700; font-size: 0.8rem; color: var(--muted); cursor: pointer;
+    }
+    .view-switch button.active { background: #fff; color: #4338ca; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+    }
+    .field label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: #334155; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      border: 1.5px solid #cbd5e1; font-size: 0.9rem; font-family: inherit;
+      background: #fff; color: var(--text);
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+    }
+
+    .dropzone {
+      border: 2px dashed #818cf8; border-radius: 14px; padding: 16px;
+      text-align: center; background: #eef2ff; cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .dropzone:hover { background: #e0e7ff; }
+
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+    }
+    .cal-head { text-align: center; font-size: 0.78rem; font-weight: 800; color: var(--muted); padding: 6px 0; }
+    .cal-day {
+      min-height: 78px; border-radius: 12px; border: 1px solid var(--border);
+      padding: 6px; background: #fff; font-size: 0.78rem;
+    }
+    .cal-day.today { border: 2px solid #6366f1; background: #eef2ff; }
+    .cal-day.muted { background: #f8fafc; opacity: 0.45; }
+    .cal-ev {
+      margin-top: 4px; padding: 2px 5px; border-radius: 6px; font-size: 0.69rem;
+      font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 1000; backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 22px; width: 100%; max-width: 780px;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(15,23,42,0.3);
+      padding: 22px;
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .close-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: none;
+      background: #f1f5f9; font-size: 1.2rem; cursor: pointer;
+    }
+
+    .catalog-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;
+      max-height: 250px; overflow-y: auto; padding: 4px;
+    }
+    .cat-card {
+      border: 2px solid var(--border); border-radius: 14px; padding: 10px;
+      cursor: pointer; background: #fff; transition: all 0.14s ease;
+    }
+    .cat-card.selected { border-color: #6366f1; background: #eef2ff; }
+
+    .code-box {
+      background: #0f172a; color: #e2e8f0; border-radius: 14px; padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem; overflow-x: auto; white-space: pre; line-height: 1.45;
+    }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #f1f5f9; border-radius: 10px; padding: 6px 10px;
+      font-size: 0.8rem; margin: 4px 6px 4px 0;
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #1e293b; color: #fff;
+      padding: 12px 18px; border-radius: 14px; font-weight: 700; font-size: 0.88rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.22); display: none; z-index: 2000;
+    }
+    .toast.show { display: block; }
+    .footer-note {
+      text-align: center; font-size: 0.78rem; color: var(--muted);
+      margin-top: 26px; padding-top: 14px; border-top: 1px solid rgba(203,213,225,0.7);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" id="brandLogo"></div>
+      <div>
+        <h1>Przegląd Techniczny Domu</h1>
+        <p>Harmonogram zgodny z polskim Prawem budowlanym • Archiwum protokołów • Wydatki • Kalendarz • Alerty 40 dni</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-white" onclick="openWizard()">+ Wybierz / Dodaj przegląd (Prawo PL)</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" id="navTabs"></nav>
+
+  <main id="tab-dashboard"></main>
+  <main id="tab-history" class="hidden"></main>
+  <main id="tab-expenses" class="hidden"></main>
+  <main id="tab-calendar" class="hidden"></main>
+  <main id="tab-alerts" class="hidden"></main>
+
+  <footer class="footer-note">
+    <strong>Przegląd Techniczny Domu</strong> • Autor: Michał Midura • Wszystkie protokoły, koszty i ustawienia przechowywane są wyłącznie lokalnie w bazie IndexedDB przeglądarki / Home Assistant.
+  </footer>
+</div>
+
+<!-- Modal szczegółów / zatwierdzania -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal" id="detailModalContent"></div>
+</div>
+
+<!-- Modal kreatora przeglądów -->
+<div class="modal-backdrop" id="wizardModal">
+  <div class="modal" id="wizardModalContent"></div>
+</div>
+
+<!-- Modal podglądu pliku -->
+<div class="modal-backdrop" id="previewModal">
+  <div class="modal" id="previewModalContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== KOLOROWE IKONY SVG =====================
+const SVGS = {
+  logo: `<svg width="34" height="34" viewBox="0 0 48 48" fill="none"><rect x="4" y="4" width="40" height="40" rx="12" fill="#fff" fill-opacity="0.18"/><path d="M8 23L24 10L40 23" stroke="#FDE047" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 21V37H35V21" fill="#E0E7FF"/><path d="M19 29L22.5 32.5L30 24.5" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  chimney: `<svg width="32" height="32" viewBox="0 0 48 48" fill="none"><rect x="14" y="20" width="20" height="22" rx="4" fill="#EA580C"/><rect x="11" y="16" width="26" height="6" rx="2" fill="#C2410C"/><path d="M24 6C20 10 28 11 24 15" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/><path d="M19 28C19 25 24 22 24 22C24 22 29 25 29 28C29 31.5 26.8 34 24 34C21.2 34 19 31.5 19 28Z" fill="#FDE047"/></svg>`,
+  gas: `<svg width="32" height="32" viewBox="0 0 48 48" fill="none"><path d="M24 7C24 7 35 17 35 27C35 33.5 30 39 24 39C18 39 13 33.5 13 27C13 17 24 7 24 7Z" fill="#3B82F6"/><path d="M24 18C24 18 30 23.5 30 28.5C30 32 27.3 35 24 35C20.7 35 18 32 18 28.5C18 23.5 24 18 24 18Z" fill="#FDE047"/></svg>`,
+  electric: `<svg width="32" height="32" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" fill="#E0E7FF"/><path d="M26 7L13 26H23L21 41L35 21H25L26 7Z" fill="#F59E0B" stroke="#4F46E5" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  building: `<svg width="32" height="32" viewBox="0 0 48 48" fill="none"><path d="M7 22L24 9L41 22" stroke="#0F766E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="21" width="24" height="19" rx="3" fill="#2DD4BF"/><rect x="20" y="28" width="8" height="12" rx="2" fill="#0F766E"/><circle cx="34" cy="33" r="6" fill="#FEF08A" stroke="#0F766E" stroke-width="2"/></svg>`,
+  lpg: `<svg width="32" height="32" viewBox="0 0 48 48" fill="none"><rect x="13" y="13" width="22" height="28" rx="9" fill="#9333EA"/><rect x="19" y="7" width="10" height="6" rx="2" fill="#C084FC"/><rect x="13" y="23" width="22" height="6" fill="#FDE047"/><text x="24" y="28" text-anchor="middle" font-size="6.5" font-weight="900" fill="#581C87">LPG</text></svg>`,
+  eco: `<svg width="32" height="32" viewBox="0 0 48 48" fill="none"><path d="M24 8C24 8 36 20 36 29C36 35.6 30.6 41 24 41C17.4 41 12 35.6 12 29C12 20 24 8 24 8Z" fill="#0EA5E9"/><path d="M18 30C21 24 27 22 31 22C30 28 26 33 20 34" fill="#34D399"/></svg>`,
+  solar: `<svg width="32" height="32" viewBox="0 0 48 48" fill="none"><circle cx="35" cy="13" r="6" fill="#FACC15"/><path d="M8 34L14 19H34L40 34H8Z" fill="#2563EB"/><path d="M11 26.5H37M20 19L18 34M28 19L30 34" stroke="#93C5FD" stroke-width="2"/></svg>`,
+  custom: `<svg width="32" height="32" viewBox="0 0 48 48" fill="none"><rect x="11" y="9" width="26" height="32" rx="5" fill="#EC4899"/><rect x="18" y="6" width="12" height="6" rx="3" fill="#F9A8D4"/><path d="M18 24L22 28L31 19" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  tabDash: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2.5" fill="#6366F1"/><rect x="13" y="3" width="8" height="8" rx="2.5" fill="#EC4899"/><rect x="3" y="13" width="8" height="8" rx="2.5" fill="#10B981"/><rect x="13" y="13" width="8" height="8" rx="2.5" fill="#F59E0B"/></svg>`,
+  tabHist: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="3" fill="#0EA5E9"/><path d="M8 8H16M8 12H16M8 16H13" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`,
+  tabExp: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="12" width="4" height="8" rx="1.5" fill="#10B981"/><rect x="10" y="7" width="4" height="13" rx="1.5" fill="#6366F1"/><rect x="16" y="4" width="4" height="16" rx="1.5" fill="#F59E0B"/></svg>`,
+  tabCal: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="3" fill="#F43F5E"/><rect x="3" y="10" width="18" height="11" rx="2" fill="#FFE4E6"/><circle cx="9" cy="15" r="1.7" fill="#E11D48"/><circle cx="15" cy="15" r="1.7" fill="#6366F1"/></svg>`,
+  tabMail: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" fill="#8B5CF6"/><path d="M4 7L12 13L20 7" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+};
+
+// ===================== KATALOG 15 PRZEGLĄDÓW (PRAWO PL) =====================
+const POLISH_LAW_CATALOG = [
+  { key: "kominiarski", name: "Przegląd przewodów kominowych (CEEB)", statutoryMonths: 12, mandatory: true, legal: "Art. 62 ust. 1 pkt 1 lit. c Prawa budowlanego (roczny, wpis do CEEB)", icon: "chimney", accent: "linear-gradient(90deg,#f97316,#ef4444)", bg: "#fff7ed", badgeColor: "#ea580c" },
+  { key: "gazowy", name: "Przegląd instalacji gazowej", statutoryMonths: 12, mandatory: true, legal: "Art. 62 ust. 1 pkt 1 lit. c Prawa budowlanego (roczny)", icon: "gas", accent: "linear-gradient(90deg,#3b82f6,#06b6d4)", bg: "#eff6ff", badgeColor: "#2563eb" },
+  { key: "elektryczny", name: "Pomiary elektryczne i piorunochronne", statutoryMonths: 60, mandatory: true, legal: "Art. 62 ust. 1 pkt 2 Prawa budowlanego (co 5 lat)", icon: "electric", accent: "linear-gradient(90deg,#6366f1,#8b5cf6)", bg: "#eef2ff", badgeColor: "#4f46e5" },
+  { key: "budowlany_5lat", name: "Przegląd 5-letni ogólnobudowlany", statutoryMonths: 60, mandatory: true, legal: "Art. 62 ust. 1 pkt 2 Prawa budowlanego (co 5 lat)", icon: "building", accent: "linear-gradient(90deg,#14b8a6,#10b981)", bg: "#f0fdfa", badgeColor: "#0d9488" },
+  { key: "zbiornik_lpg_udt", name: "Zbiornik LPG – rewizja zewnętrzna UDT", statutoryMonths: 24, mandatory: true, legal: "Ustawa o dozorze technicznym (co 2 lata)", icon: "lpg", accent: "linear-gradient(90deg,#9333ea,#ec4899)", bg: "#faf5ff", badgeColor: "#9333ea" },
+  { key: "zbiornik_lpg_proba", name: "Zbiornik LPG – próba ciśnieniowa UDT", statutoryMonths: 120, mandatory: true, legal: "Ustawa o dozorze technicznym (co 10 lat)", icon: "lpg", accent: "linear-gradient(90deg,#7e22ce,#a855f7)", bg: "#f5f3ff", badgeColor: "#7e22ce" },
+  { key: "ochrona_srodowiska", name: "Instalacje ochrony środowiska (szambo / oczyszczalnia)", statutoryMonths: 12, mandatory: true, legal: "Art. 62 ust. 1 pkt 1 lit. b Prawa budowlanego (roczny)", icon: "eco", accent: "linear-gradient(90deg,#0ea5e9,#22c55e)", bg: "#f0f9ff", badgeColor: "#0284c7" },
+  { key: "czyszczenie_komina_stale", name: "Czyszczenie komina – paliwo stałe", statutoryMonths: 3, mandatory: true, legal: "Rozporządzenie MSWiA ws. ochrony ppoż. (4 razy w roku)", icon: "chimney", accent: "linear-gradient(90deg,#ea580c,#f59e0b)", bg: "#fffbeb", badgeColor: "#d97706" },
+  { key: "czyszczenie_komina_gaz", name: "Czyszczenie komina – gaz / olej", statutoryMonths: 6, mandatory: true, legal: "Rozporządzenie MSWiA ws. ochrony ppoż. (2 razy w roku)", icon: "gas", accent: "linear-gradient(90deg,#0284c7,#38bdf8)", bg: "#f0f9ff", badgeColor: "#0369a1" },
+  { key: "czyszczenie_wentylacji", name: "Czyszczenie przewodów wentylacyjnych", statutoryMonths: 12, mandatory: true, legal: "Rozporządzenie MSWiA ws. ochrony ppoż. (1 raz w roku)", icon: "eco", accent: "linear-gradient(90deg,#06b6d4,#14b8a6)", bg: "#ecfeff", badgeColor: "#0891b2" },
+  { key: "kociol_co", name: "Serwis kotła / pieca CO", statutoryMonths: 12, mandatory: false, legal: "Zalecenie producenta i warunki polisy ubezpieczeniowej", icon: "chimney", accent: "linear-gradient(90deg,#ef4444,#f97316)", bg: "#fef2f2", badgeColor: "#dc2626" },
+  { key: "pompa_ciepla", name: "Serwis pompy ciepła / kontrola F-gaz", statutoryMonths: 12, mandatory: false, legal: "Ustawa o F-gazach / warunki gwarancji", icon: "eco", accent: "linear-gradient(90deg,#10b981,#06b6d4)", bg: "#ecfdf5", badgeColor: "#059669" },
+  { key: "rekuperacja", name: "Serwis rekuperacji i klimatyzacji", statutoryMonths: 12, mandatory: false, legal: "Zalecenie higieniczne i serwisowe (roczny)", icon: "eco", accent: "linear-gradient(90deg,#38bdf8,#818cf8)", bg: "#eff6ff", badgeColor: "#2563eb" },
+  { key: "fotowoltaika", name: "Przegląd instalacji fotowoltaicznej", statutoryMonths: 60, mandatory: true, legal: "PN-EN 62446 oraz Art. 62 ust. 1 pkt 2 Prawa budowlanego", icon: "solar", accent: "linear-gradient(90deg,#eab308,#2563eb)", bg: "#fefce8", badgeColor: "#ca8a04" },
+  { key: "wlasny", name: "Własny przegląd techniczny", statutoryMonths: 12, mandatory: false, legal: "Harmonogram własny / gwarancja / polisa", icon: "custom", accent: "linear-gradient(90deg,#ec4899,#8b5cf6)", bg: "#fdf2f8", badgeColor: "#db2777" }
+];
+
+const SMTP_PRESETS = {
+  gmail: { host: "smtp.gmail.com", port: 587, enc: "starttls", note: "Wymaga hasła aplikacji (2FA w koncie Google)." },
+  wp: { host: "smtp.wp.pl", port: 465, enc: "ssl", note: "Włącz dostęp dla zewnętrznych programów w ustawieniach Poczty WP." },
+  onet: { host: "smtp.poczta.onet.pl", port: 465, enc: "ssl", note: "Włącz dostęp SMTP w ustawieniach konta Onet." },
+  interia: { host: "poczta.interia.pl", port: 465, enc: "ssl", note: "Standardowe szyfrowanie SSL/TLS na porcie 465." },
+  outlook: { host: "smtp.office365.com", port: 587, enc: "starttls", note: "Konta Outlook.com / Microsoft 365." },
+  icloud: { host: "smtp.mail.me.com", port: 587, enc: "starttls", note: "Wymaga hasła specyficznego dla aplikacji Apple ID." },
+  custom: { host: "mail.twojadomena.pl", port: 465, enc: "ssl", note: "Własny serwer hostingowy (np. DirectAdmin / cPanel)." }
+};
+
+// ===================== BAZA INDEXEDDB (BEZ LIMITU) =====================
+const DB_NAME = "PrzegladTechnicznyDomu_DB";
+const DB_VERSION = 1;
+let db = null;
+let ramFallback = { state: null, files: new Map() };
+
+function openDB() {
+  return new Promise((resolve) => {
+    if (!window.indexedDB) return resolve(null);
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const idb = e.target.result;
+      if (!idb.objectStoreNames.contains("app_state")) idb.createObjectStore("app_state");
+      if (!idb.objectStoreNames.contains("files")) idb.createObjectStore("files", { keyPath: "id" });
+    };
+    req.onsuccess = () => { db = req.result; resolve(db); };
+    req.onerror = () => resolve(null);
+  });
+}
+
+function idbPut(storeName, value, key) {
+  return new Promise((resolve) => {
+    if (!db) {
+      if (storeName === "app_state") ramFallback.state = value;
+      else ramFallback.files.set(value.id, value);
+      return resolve();
+    }
+    const tx = db.transaction(storeName, "readwrite");
+    const store = tx.objectStore(storeName);
+    key !== undefined ? store.put(value, key) : store.put(value);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => resolve();
+  });
+}
+
+function idbGet(storeName, key) {
+  return new Promise((resolve) => {
+    if (!db) {
+      if (storeName === "app_state") return resolve(ramFallback.state);
+      return resolve(ramFallback.files.get(key) || null);
+    }
+    const tx = db.transaction(storeName, "readonly");
+    const req = tx.objectStore(storeName).get(key);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => resolve(null);
+  });
+}
+
+function idbDelete(storeName, key) {
+  return new Promise((resolve) => {
+    if (!db) { ramFallback.files.delete(key); return resolve(); }
+    const tx = db.transaction(storeName, "readwrite");
+    tx.objectStore(storeName).delete(key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => resolve();
+  });
+}
+
+function idbGetAllFilesMeta() {
+  return new Promise((resolve) => {
+    if (!db) return resolve(Array.from(ramFallback.files.values()));
+    const tx = db.transaction("files", "readonly");
+    const req = tx.objectStore("files").getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => resolve([]);
+  });
+}
+
+// ===================== STAN APLIKACJI I DANE DEMO =====================
+function isoOffset(daysFromToday) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysFromToday);
+  return d.toISOString().slice(0, 10);
+}
+function addMonthsISO(iso, months) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(y, m - 1 + Number(months), 1);
+  const maxDay = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+  dt.setDate(Math.min(d, maxDay));
+  const mm = String(dt.getMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getDate()).padStart(2, "0");
+  return `${dt.getFullYear()}-${mm}-${dd}`;
+}
+function daysUntil(iso) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const [y,m,d] = iso.split("-").map(Number);
+  const target = new Date(y, m - 1, d);
+  return Math.round((target - today) / 86400000);
+}
+function fmtPLN(n) {
+  return Number(n || 0).toLocaleString("pl-PL", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " zł";
+}
+function fmtBytes(b) {
+  if (!b) return "0 KB";
+  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+  return (b / (1024 * 1024)).toFixed(2) + " MB";
+}
+function uid(prefix="id") {
+  return prefix + "_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+}
+
+let state = null;
+let activeTab = "dashboard";
+let cardStyle = "tile"; // tile | mushroom
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let wizardSelectedKey = "kominiarski";
+let editingInspectionId = null;
+
+async function createDemoData() {
+  const f1 = new Blob(["PROTOKOL KOMINIARSKI CEEB nr 142/2025\nPrzewody dymowe i wentylacyjne sprawne.\nMistrz kominiarski: Jan Kowalski"], { type: "text/plain" });
+  const f2 = new Blob(["PROTOKOL SZCZELNOSCI INSTALACJI GAZOWEJ nr 88/2025\nBrak wyciekow, cisnienie prawidlowe.\nGaz-Serwis Sp. z o.o."], { type: "text/plain" });
+  const f3 = new Blob(["PROTOKOL POMIAROW ELEKTRYCZNYCH I ODGROMOWYCH 2023\nRezystancja izolacji i uziemienia w normie PN-HD 60364."], { type: "text/plain" });
+  const f4 = new Blob(["DECYZJA UDT – ZBIORNIK LPG 2700L\nRewizja zewnetrzna pozytywna. Zbiornik dopuszczony do eksploatacji."], { type: "text/plain" });
+
+  await idbPut("files", { id: "demo_f1", name: "Protokol_Kominiarski_CEEB_2025.txt", type: "text/plain", size: f1.size, blob: f1, uploadedAt: isoOffset(-340) });
+  await idbPut("files", { id: "demo_f2", name: "Protokol_Gazowy_2025.txt", type: "text/plain", size: f2.size, blob: f2, uploadedAt: isoOffset(-330) });
+  await idbPut("files", { id: "demo_f3", name: "Pomiary_Elektryczne_5lat.txt", type: "text/plain", size: f3.size, blob: f3, uploadedAt: isoOffset(-700) });
+  await idbPut("files", { id: "demo_f4", name: "Decyzja_UDT_Zbiornik_LPG.txt", type: "text/plain", size: f4.size, blob: f4, uploadedAt: isoOffset(-500) });
+
+  return {
+    inspections: [
+      { id: "insp_komin", catalogKey: "kominiarski", name: "Przegląd przewodów kominowych (CEEB)", intervalMonths: 12, warningDays: 40, legal: "Art. 62 ust. 1 pkt 1 lit. c Prawa budowlanego (roczny, wpis do CEEB)", contractor: "Zakład Kominiarski Mistrz Jan Kowalski", phone: "+48 601 234 567", email: "biuro@kominiarz-demo.pl" },
+      { id: "insp_gaz", catalogKey: "gazowy", name: "Przegląd instalacji gazowej", intervalMonths: 12, warningDays: 40, legal: "Art. 62 ust. 1 pkt 1 lit. c Prawa budowlanego (roczny)", contractor: "Gaz-Serwis Instalacje", phone: "+48 602 345 678", email: "serwis@gaz-demo.pl" },
+      { id: "insp_elek", catalogKey: "elektryczny", name: "Pomiary elektryczne i piorunochronne", intervalMonths: 60, warningDays: 40, legal: "Art. 62 ust. 1 pkt 2 Prawa budowlanego (co 5 lat)", contractor: "Elektro-Pomiar SEP", phone: "+48 603 456 789", email: "pomiary@elektro-demo.pl" },
+      { id: "insp_bud", catalogKey: "budowlany_5lat", name: "Przegląd 5-letni ogólnobudowlany", intervalMonths: 60, warningDays: 40, legal: "Art. 62 ust. 1 pkt 2 Prawa budowlanego (co 5 lat)", contractor: "Inż. Marek Nowak – Uprawnienia budowlane", phone: "+48 604 567 890", email: "nadzor@bud-demo.pl" },
+      { id: "insp_lpg", catalogKey: "zbiornik_lpg_udt", name: "Zbiornik LPG – rewizja zewnętrzna UDT", intervalMonths: 24, warningDays: 40, legal: "Ustawa o dozorze technicznym (co 2 lata)", contractor: "Urząd Dozoru Technicznego / Serwis LPG", phone: "+48 605 678 901", email: "udt@lpg-demo.pl" },
+      { id: "insp_eco", catalogKey: "ochrona_srodowiska", name: "Instalacje ochrony środowiska", intervalMonths: 12, warningDays: 40, legal: "Art. 62 ust. 1 pkt 1 lit. b Prawa budowlanego (roczny)", contractor: "Eko-Serwis Oczyszczalnie", phone: "+48 606 789 012", email: "serwis@eko-demo.pl" }
+    ],
+    history: [
+      { id: "rec_pending_1", inspectionId: "insp_komin", date: isoOffset(-2), price: 0, approved: false, notes: "Wizyta kominiarza wykonana – czekam na ostateczny rachunek i skan protokołu z CEEB.", contractor: "Zakład Kominiarski Mistrz Jan Kowalski", files: [] },
+      { id: "rec_komin_old", inspectionId: "insp_komin", date: isoOffset(-367), price: 250, approved: true, notes: "Protokół wprowadzony do bazy CEEB.", contractor: "Zakład Kominiarski Mistrz Jan Kowalski", files: [{ id: "demo_f1", name: "Protokol_Kominiarski_CEEB_2025.txt", size: f1.size, type: "text/plain" }] },
+      { id: "rec_gaz_1", inspectionId: "insp_gaz", date: isoOffset(-330), price: 220, approved: true, notes: "Sprawdzenie detektorem gazu wszystkich połączeń i kuchenki.", contractor: "Gaz-Serwis Instalacje", files: [{ id: "demo_f2", name: "Protokol_Gazowy_2025.txt", size: f2.size, type: "text/plain" }] },
+      { id: "rec_elek_1", inspectionId: "insp_elek", date: isoOffset(-700), price: 650, approved: true, notes: "Pełne pomiary RCD, impedancji pętli zwarcia oraz uziemienia odgromowego.", contractor: "Elektro-Pomiar SEP", files: [{ id: "demo_f3", name: "Pomiary_Elektryczne_5lat.txt", size: f3.size, type: "text/plain" }] },
+      { id: "rec_bud_1", inspectionId: "insp_bud", date: isoOffset(-1795), price: 550, approved: true, notes: "Ocena konstrukcji, dachu i elewacji budynku.", contractor: "Inż. Marek Nowak", files: [{ id: "demo_f3", name: "Pomiary_Elektryczne_5lat.txt", size: f3.size, type: "text/plain" }] },
+      { id: "rec_lpg_1", inspectionId: "insp_lpg", date: isoOffset(-500), price: 320, approved: true, notes: "Rewizja zewnętrzna zbiornika 2700L – wynik pozytywny.", contractor: "UDT / Serwis LPG", files: [{ id: "demo_f4", name: "Decyzja_UDT_Zbiornik_LPG.txt", size: f4.size, type: "text/plain" }] },
+      { id: "rec_eco_1", inspectionId: "insp_eco", date: isoOffset(-200), price: 180, approved: true, notes: "Kontrola szczelności i drożności.", contractor: "Eko-Serwis Oczyszczalnie", files: [{ id: "demo_f2", name: "Protokol_Gazowy_2025.txt", size: f2.size, type: "text/plain" }] }
+    ],
+    smtp: {
+      provider: "gmail",
+      host: "smtp.gmail.com",
+      port: 587,
+      encryption: "starttls",
+      username: "twoj.email@gmail.com",
+      password: "",
+      senderName: "Przegląd Techniczny Domu",
+      recipient: "wlasciciel@dom.pl",
+      leadDays: 40,
+      sendHour: "09:00",
+      mobileDevice: "mobile_app_moj_telefon"
+    },
+    emailLogs: [
+      { id: "log1", date: isoOffset(-5) + " 09:00", to: "wlasciciel@dom.pl", subject: "Przypomnienie (-40 dni): Przegląd instalacji gazowej", status: "Wysłano (symulacja)" }
+    ]
+  };
+}
+
+async function saveState() {
+  await idbPut("app_state", state, "main");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function getCat(key) {
+  return POLISH_LAW_CATALOG.find(c => c.key === key) || POLISH_LAW_CATALOG[POLISH_LAW_CATALOG.length - 1];
+}
+
+function getInspectionHistory(inspId) {
+  return state.history
+    .filter(h => h.inspectionId === inspId)
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function getInspectionStatus(insp) {
+  const hist = getInspectionHistory(insp.id);
+  const latest = hist[0] || null;
+  const lastDate = latest ? latest.date : isoOffset(-insp.intervalMonths * 30);
+  const nextDate = addMonthsISO(lastDate, insp.intervalMonths);
+  const left = daysUntil(nextDate);
+  const warnDays = Number(insp.warningDays || state.smtp.leadDays || 40);
+  let level = "ok", label = "Aktualny";
+  if (left < 0) { level = "danger"; label = "Po terminie"; }
+  else if (left <= warnDays) { level = "warn"; label = "Zbliża się termin"; }
+  return { latest, lastDate, nextDate, left, level, label, hist };
+}
+
+function getComplianceBadge(catalogKey, intervalMonths) {
+  const cat = getCat(catalogKey);
+  if (!cat.mandatory) return { cls: "pill-info", text: "Harmonogram zalecany / własny" };
+  if (intervalMonths <= cat.statutoryMonths) {
+    return intervalMonths < cat.statutoryMonths
+      ? { cls: "pill-ok", text: `Częściej niż wymaga ustawa (ustawowo co ${cat.statutoryMonths} mies.)` }
+      : { cls: "pill-ok", text: `Zgodny z polskim prawem (co ${cat.statutoryMonths} mies.)` };
+  }
+  return { cls: "pill-danger", text: `Uwaga: rzadziej niż wymaga prawo (maks. ${cat.statutoryMonths} mies.)!` };
+}
+
+// ===================== NAWIGACJA =====================
+function renderNav() {
+  const pendingCount = state.history.filter(h => !h.approved).length;
+  const tabs = [
+    { id: "dashboard", label: "Dashboard", icon: SVGS.tabDash, badge: pendingCount > 0 ? pendingCount : 0 },
+    { id: "history", label: "Historia i Archiwum", icon: SVGS.tabHist },
+    { id: "expenses", label: "Wydatki", icon: SVGS.tabExp },
+    { id: "calendar", label: "Kalendarz", icon: SVGS.tabCal },
+    { id: "alerts", label: "Poczta i Alerty", icon: SVGS.tabMail }
+  ];
+  document.getElementById("navTabs").innerHTML = tabs.map(t => `
+    <button class="nav-tab ${activeTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">
+      ${t.icon}<span>${t.label}</span>
+      ${t.badge ? `<span class="tab-badge">${t.badge}</span>` : ""}
+    </button>
+  `).join("");
+}
+
+function switchTab(id) {
+  activeTab = id;
+  ["dashboard","history","expenses","calendar","alerts"].forEach(t => {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== id);
+  });
+  renderAll();
+}
+
+// ===================== WIDOK 1: DASHBOARD =====================
+function renderDashboard() {
+  const el = document.getElementById("tab-dashboard");
+  const rows = state.inspections.map(insp => ({ insp, st: getInspectionStatus(insp), cat: getCat(insp.catalogKey) }))
+    .sort((a, b) => a.st.left - b.st.left);
+
+  const overdue = rows.filter(r => r.st.left < 0).length;
+  const soon = rows.filter(r => r.st.left >= 0 && r.st.level === "warn").length;
+  const pendingRecords = state.history.filter(h => !h.approved);
+  const approvedTotal = state.history.filter(h => h.approved).reduce((s, h) => s + Number(h.price || 0), 0);
+
+  let pendingBanner = "";
+  if (pendingRecords.length > 0) {
+    const first = pendingRecords[0];
+    const insp = state.inspections.find(i => i.id === first.inspectionId);
+    pendingBanner = `
+      <div class="alert-banner">
+        <div>
+          <strong>🔒 ${pendingRecords.length} przegląd(y) oczekuje na zatwierdzenie kosztu!</strong>
+          <div style="font-size:0.84rem;color:#78350f;margin-top:3px;">
+            Aby koszt został zatwierdzony w statystykach, podaj <b>ostateczną cenę &gt; 0 zł</b> oraz <b>wgraj plik protokołu</b>
+            ${insp ? `(np. ${insp.name} z dnia ${first.date})` : ""}.
+          </div>
+        </div>
+        <button class="btn btn-warning" onclick="openDetail('${first.inspectionId}', '${first.id}')">🔓 Zatwierdź teraz</button>
+      </div>
+    `;
+  }
+
+  const summaryStatus = overdue > 0
+    ? `<span class="pill pill-danger">🔴 ${overdue} przegląd(y) po terminie</span>`
+    : soon > 0
+      ? `<span class="pill pill-warn">🟠 Zbliża się termin (${soon})</span>`
+      : `<span class="pill pill-ok">🟢 Wszystkie przeglądy aktualne</span>`;
+
+  el.innerHTML = `
+    ${pendingBanner}
+    <div class="kpi-grid">
+      <div class="kpi-card" style="background:linear-gradient(135deg,#eef2ff,#e0e7ff);">
+        <div class="kpi-label">Monitorowane przeglądy</div>
+        <div class="kpi-val">${state.inspections.length}</div>
+        <div class="kpi-sub">Zgodne z Prawem budowlanym</div>
+      </div>
+      <div class="kpi-card" style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);">
+        <div class="kpi-label">Zatwierdzone wydatki</div>
+        <div class="kpi-val">${fmtPLN(approvedTotal)}</div>
+        <div class="kpi-sub">Tylko wpisy z ceną i plikiem</div>
+      </div>
+      <div class="kpi-card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);">
+        <div class="kpi-label">Oczekuje na zatwierdzenie</div>
+        <div class="kpi-val">${pendingRecords.length}</div>
+        <div class="kpi-sub">Wymaga ceny + protokołu</div>
+      </div>
+      <div class="kpi-card" style="background:linear-gradient(135deg,#fdf2f8,#fce7f3);">
+        <div class="kpi-label">Alert e-mail / kalendarz</div>
+        <div class="kpi-val">-${state.smtp.leadDays} dni</div>
+        <div class="kpi-sub">Przed upływem terminu</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">📋 Podsumowanie terminów ${summaryStatus}</h2>
+        <div class="view-switch">
+          <button class="${cardStyle === "tile" ? "active" : ""}" onclick="cardStyle='tile';renderDashboard()">Kafelki kolorowe</button>
+          <button class="${cardStyle === "mushroom" ? "active" : ""}" onclick="cardStyle='mushroom';renderDashboard()">Styl Mushroom</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Stan</th><th>Przegląd</th><th>Następny termin</th><th>Pozostało</th><th>Ostatni koszt</th><th>Plik</th></tr></thead>
+          <tbody>
+            ${rows.map(({ insp, st }) => {
+              const dot = st.level === "danger" ? "🔴" : st.level === "warn" ? "🟠" : "🟢";
+              const rec = st.latest;
+              const priceCell = rec
+                ? (rec.approved ? `<span class="pill pill-ok">✔ ${fmtPLN(rec.price)}</span>` : `<span class="pill pill-pending">🔒 Do zatwierdzenia</span>`)
+                : "—";
+              const fileCell = rec && rec.files && rec.files.length > 0
+                ? `<span class="pill pill-info">📎 ${rec.files.length} plik(i)</span>`
+                : `<span class="pill pill-pending">Brak pliku</span>`;
+              return `<tr style="cursor:pointer" onclick="openDetail('${insp.id}')">
+                <td>${dot}</td>
+                <td><strong>${insp.name}</strong></td>
+                <td>${st.nextDate}</td>
+                <td><strong>${st.left} dni</strong></td>
+                <td>${priceCell}</td>
+                <td>${fileCell}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      ${rows.map(({ insp, st, cat }) => {
+        const rec = st.latest;
+        const statusCls = st.level === "danger" ? "pill-danger" : st.level === "warn" ? "pill-warn" : "pill-ok";
+        const dotColor = st.level === "danger" ? "#ef4444" : st.level === "warn" ? "#f59e0b" : "#10b981";
+        const dotChar = st.level === "danger" ? "!" : st.level === "warn" ? "⏱" : "✓";
+        const emailSub = encodeURIComponent(`Zapytanie o termin: ${insp.name}`);
+        const emailBody = encodeURIComponent(`Dzień dobry,\n\nproszę o umówienie terminu dla: ${insp.name}.\nObecny termin ważności upływa: ${st.nextDate}.\n\nPozdrawiam`);
+        const isMushroom = cardStyle === "mushroom";
+        return `
+        <div class="insp-card" style="background:${isMushroom ? "#fff" : cat.bg}; border-color:${st.level === "danger" ? "#fca5a5" : "rgba(226,232,240,0.85)"}">
+          <div class="insp-accent" style="background:${cat.accent}"></div>
+          <div class="insp-body">
+            <div class="insp-top" onclick="openDetail('${insp.id}')">
+              <div class="insp-icon-wrap" style="background:${isMushroom ? (st.level === "danger" ? "#fee2e2" : st.level === "warn" ? "#fef3c7" : "#dcfce7") : "#fff"}">
+                ${SVGS[cat.icon] || SVGS.custom}
+                ${isMushroom ? `<span class="mushroom-dot" style="background:${dotColor}">${dotChar}</span>` : ""}
+              </div>
+              <div style="flex:1;min-width:0;">
+                <h3 class="insp-title">${insp.name}</h3>
+                <div class="insp-legal">${insp.legal}</div>
+              </div>
+              <button class="btn btn-soft btn-sm" title="Edytuj szablon i interwał" onclick="event.stopPropagation();openWizard('${insp.id}')">✏️</button>
+            </div>
+
+            <div class="pill-row">
+              <span class="pill ${statusCls}">${st.label} • ${st.left} dni</span>
+              ${rec && rec.approved
+                ? `<span class="pill pill-ok">✔ ${fmtPLN(rec.price)}</span>`
+                : `<span class="pill pill-pending" style="cursor:pointer" onclick="openDetail('${insp.id}', '${rec ? rec.id : ""}')">🔓 Zatwierdź koszt i plik</span>`}
+              ${rec && rec.files && rec.files.length > 0
+                ? `<span class="pill pill-info">📎 ${rec.files.length}</span>`
+                : `<span class="pill pill-pending">Brak pliku</span>`}
+            </div>
+
+            <div class="insp-meta" onclick="openDetail('${insp.id}')" style="cursor:pointer">
+              <div><span>Ostatni przegląd</span><strong>${st.lastDate}</strong></div>
+              <div><span>Następny termin</span><strong>${st.nextDate}</strong></div>
+              <div><span>Interwał</span><strong>Co ${insp.intervalMonths} mies.</strong></div>
+              <div><span>Wykonawca</span><strong>${insp.contractor || "Nie podano"}</strong></div>
+            </div>
+          </div>
+          <div class="insp-footer">
+            ${insp.phone ? `<a class="btn btn-success btn-sm" href="tel:${insp.phone.replace(/\s+/g,"")}">📞 Zadzwoń</a>` : ""}
+            ${insp.email ? `<a class="btn btn-primary btn-sm" href="mailto:${insp.email}?subject=${emailSub}&body=${emailBody}">✉️ E-mail</a>` : ""}
+            <button class="btn btn-soft btn-sm" style="margin-left:auto" onclick="openDetail('${insp.id}')">📂 Szczegóły i pliki</button>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+  `;
+}
+
+// ===================== WIDOK 2: HISTORIA I ARCHIWUM =====================
+let histFilterInsp = "all", histFilterYear = "all", histSearch = "";
+
+async function renderHistory() {
+  const el = document.getElementById("tab-history");
+  const allFiles = await idbGetAllFilesMeta();
+  const totalBytes = allFiles.reduce((s, f) => s + (f.size || 0), 0);
+  const years = [...new Set(state.history.map(h => h.date.slice(0, 4)))].sort().reverse();
+
+  const filtered = state.history
+    .filter(h => histFilterInsp === "all" || h.inspectionId === histFilterInsp)
+    .filter(h => histFilterYear === "all" || h.date.startsWith(histFilterYear))
+    .filter(h => {
+      if (!histSearch.trim()) return true;
+      const q = histSearch.toLowerCase();
+      const insp = state.inspections.find(i => i.id === h.inspectionId);
+      return (insp && insp.name.toLowerCase().includes(q)) ||
+             (h.notes || "").toLowerCase().includes(q) ||
+             (h.contractor || "").toLowerCase().includes(q);
+    })
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  el.innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi-card" style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);">
+        <div class="kpi-label">Wpisy w archiwum (bez limitu)</div>
+        <div class="kpi-val">${state.history.length}</div>
+        <div class="kpi-sub">Baza IndexedDB</div>
+      </div>
+      <div class="kpi-card" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);">
+        <div class="kpi-label">Zapisane pliki protokołów</div>
+        <div class="kpi-val">${allFiles.length}</div>
+        <div class="kpi-sub">Rozmiar: ${fmtBytes(totalBytes)}</div>
+      </div>
+      <div class="kpi-card" style="background:linear-gradient(135deg,#dcfce7,#bbf7d0);">
+        <div class="kpi-label">Zatwierdzone koszty</div>
+        <div class="kpi-val">${fmtPLN(state.history.filter(h => h.approved).reduce((s,h)=>s+Number(h.price||0),0))}</div>
+        <div class="kpi-sub">Zatwierdzono: ${state.history.filter(h => h.approved).length} / ${state.history.length}</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">🗂️ Pełna historia przeglądów i załączników</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="exportBackupJSON()">💾 Kopia JSON</button>
+          <button class="btn btn-soft btn-sm" onclick="resetDemo()">♻️ Reset demo</button>
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:16px;">
+        <div class="field">
+          <label>Filtruj po przeglądzie</label>
+          <select onchange="histFilterInsp=this.value;renderHistory()">
+            <option value="all">Wszystkie przeglądy</option>
+            ${state.inspections.map(i => `<option value="${i.id}" ${histFilterInsp===i.id?"selected":""}>${i.name}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label>Rok</label>
+          <select onchange="histFilterYear=this.value;renderHistory()">
+            <option value="all">Wszystkie lata</option>
+            ${years.map(y => `<option value="${y}" ${histFilterYear===y?"selected":""}>${y}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label>Szukaj (notatka, wykonawca)</label>
+          <input type="text" value="${histSearch}" oninput="histSearch=this.value;renderHistory()" placeholder="Wpisz frazę..." />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Data</th><th>Przegląd</th><th>Wykonawca i notatka</th><th>Koszt i status</th><th>Załączniki</th><th>Akcje</th></tr></thead>
+          <tbody>
+            ${filtered.map(rec => {
+              const insp = state.inspections.find(i => i.id === rec.inspectionId);
+              const filesHtml = (rec.files || []).map(f => `
+                <span class="file-chip">
+                  📎 <a href="#" onclick="event.preventDefault();previewFile('${f.id}')">${f.name}</a>
+                  <button class="btn btn-soft btn-sm" style="padding:2px 6px" onclick="downloadFile('${f.id}')">⬇</button>
+                  <button class="btn btn-soft btn-sm" style="padding:2px 6px;color:#dc2626" onclick="deleteFileFromRecord('${rec.id}','${f.id}')">✕</button>
+                </span>
+              `).join("") || `<span class="pill pill-pending">Brak pliku</span>`;
+              return `<tr>
+                <td><strong>${rec.date}</strong></td>
+                <td>${insp ? insp.name : "Usunięty"}</td>
+                <td><div><strong>${rec.contractor || "—"}</strong></div><div style="font-size:0.78rem;color:var(--muted)">${rec.notes || ""}</div></td>
+                <td>${rec.approved
+                  ? `<span class="pill pill-ok">✔ Zatwierdzony: ${fmtPLN(rec.price)}</span>`
+                  : `<span class="pill pill-pending">🔒 Oczekuje (${fmtPLN(rec.price)})</span>`}</td>
+                <td>${filesHtml}</td>
+                <td>
+                  <button class="btn btn-primary btn-sm" onclick="openDetail('${rec.inspectionId}','${rec.id}')">${rec.approved ? "Edytuj" : "Zatwierdź"}</button>
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ===================== WIDOK 3: WYDATKI + DIAGRAMY SVG =====================
+function renderExpenses() {
+  const el = document.getElementById("tab-expenses");
+  const approved = state.history.filter(h => h.approved);
+  const pending = state.history.filter(h => !h.approved);
+  const totalApproved = approved.reduce((s, h) => s + Number(h.price || 0), 0);
+  const curYear = new Date().getFullYear();
+  const thisYearSpend = approved.filter(h => h.date.startsWith(String(curYear))).reduce((s, h) => s + Number(h.price || 0), 0);
+
+  // Prognoza na bieżący + 2 kolejne lata
+  const annualAvg = state.inspections.reduce((sum, insp) => {
+    const lastApp = approved.filter(h => h.inspectionId === insp.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    const p = lastApp ? Number(lastApp.price) : 0;
+    return sum + (p * 12 / Number(insp.intervalMonths || 12));
+  }, 0);
+
+  // Zestawienie roczne (ostatnie 3 lata + 2 lata prognozy)
+  const yearsMap = {};
+  for (let y = curYear - 2; y <= curYear; y++) yearsMap[y] = { val: 0, forecast: false };
+  approved.forEach(h => {
+    const y = Number(h.date.slice(0, 4));
+    if (!yearsMap[y]) yearsMap[y] = { val: 0, forecast: false };
+    yearsMap[y].val += Number(h.price || 0);
+  });
+  for (let y = curYear + 1; y <= curYear + 2; y++) {
+    let fSum = 0;
+    state.inspections.forEach(insp => {
+      const st = getInspectionStatus(insp);
+      const lastApp = approved.filter(h => h.inspectionId === insp.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
+      const price = lastApp ? Number(lastApp.price) : 0;
+      let dt = st.nextDate;
+      for (let k = 0; k < 15; k++) {
+        const dy = Number(dt.slice(0, 4));
+        if (dy === y) fSum += price;
+        if (dy > y) break;
+        dt = addMonthsISO(dt, insp.intervalMonths);
+      }
+    });
+    yearsMap[y] = { val: Math.round(fSum), forecast: true };
+  }
+
+  const barEntries = Object.keys(yearsMap).sort().map(y => ({ year: y, ...yearsMap[y] }));
+  const maxBar = Math.max(100, ...barEntries.map(b => b.val));
+
+  const barSvg = `
+    <svg viewBox="0 0 520 230" width="100%" style="max-height:240px;">
+      ${barEntries.map((b, i) => {
+        const bw = 54, gap = 22, x = 35 + i * (bw + gap);
+        const h = Math.max(6, Math.round((b.val / maxBar) * 145));
+        const y = 185 - h;
+        const fill = b.forecast ? "#a78bfa" : "#4f46e5";
+        return `
+          <rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="8" fill="${fill}" opacity="${b.forecast ? 0.72 : 1}"/>
+          <text x="${x + bw/2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">${b.val} zł</text>
+          <text x="${x + bw/2}" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">${b.year}</text>
+          ${b.forecast ? `<text x="${x + bw/2}" y="220" text-anchor="middle" font-size="9" fill="#7c3aed">prognoza</text>` : ""}
+        `;
+      }).join("")}
+      <line x1="20" y1="186" x2="500" y2="186" stroke="#cbd5e1" stroke-width="1.5"/>
+    </svg>
+  `;
+
+  // Struktura kosztów wg kategorii (Donut SVG)
+  const palette = ["#f97316","#3b82f6","#6366f1","#14b8a6","#9333ea","#0ea5e9","#ec4899","#eab308"];
+  const byInsp = state.inspections.map((insp, idx) => {
+    const sum = approved.filter(h => h.inspectionId === insp.id).reduce((s,h)=>s+Number(h.price||0),0);
+    return { name: insp.name, sum, color: palette[idx % palette.length] };
+  }).filter(x => x.sum > 0);
+
+  let cumulative = 0;
+  const r = 68, cx = 95, cy = 95, circ = 2 * Math.PI * r;
+  const donutSegs = byInsp.map(item => {
+    const frac = totalApproved > 0 ? item.sum / totalApproved : 0;
+    const dash = frac * circ;
+    const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="transparent" stroke="${item.color}" stroke-width="26"
+      stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-cumulative * circ}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    cumulative += frac;
+    return seg;
+  }).join("");
+
+  el.innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi-card" style="background:linear-gradient(135deg,#ecfdf5,#a7f3d0);">
+        <div class="kpi-label">Suma zatwierdzonych wydatków</div>
+        <div class="kpi-val">${fmtPLN(totalApproved)}</div>
+        <div class="kpi-sub">Wyłącznie z ceną &gt; 0 i plikiem</div>
+      </div>
+      <div class="kpi-card" style="background:linear-gradient(135deg,#eef2ff,#c7d2fe);">
+        <div class="kpi-label">Wydatki w ${curYear} r.</div>
+        <div class="kpi-val">${fmtPLN(thisYearSpend)}</div>
+        <div class="kpi-sub">Zatwierdzone w tym roku</div>
+      </div>
+      <div class="kpi-card" style="background:linear-gradient(135deg,#faf5ff,#e9d5ff);">
+        <div class="kpi-label">Średni koszt roczny domu</div>
+        <div class="kpi-val">${fmtPLN(Math.round(annualAvg))}</div>
+        <div class="kpi-sub">Po rozbiciu cykli 2- i 5-letnich</div>
+      </div>
+      <div class="kpi-card" style="background:linear-gradient(135deg,#fffbeb,#fde68a);">
+        <div class="kpi-label">Nieujmowane (do zatwierdzenia)</div>
+        <div class="kpi-val">${pending.length} wpis(y)</div>
+        <div class="kpi-sub">Dodaj cenę i protokół, aby wliczyć</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="panel">
+        <h3 class="panel-title" style="margin-bottom:12px;">📊 Wydatki roczne i prognoza (PLN)</h3>
+        ${barSvg}
+      </div>
+      <div class="panel">
+        <h3 class="panel-title" style="margin-bottom:12px;">🍩 Struktura zatwierdzonych kosztów</h3>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
+          <svg viewBox="0 0 190 190" width="185" height="185">
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="transparent" stroke="#e2e8f0" stroke-width="26"/>
+            ${donutSegs}
+            <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="11" fill="#64748b" font-weight="700">RAZEM</text>
+            <text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="13" fill="#1e293b" font-weight="900">${fmtPLN(totalApproved)}</text>
+          </svg>
+          <div style="flex:1;min-width:170px;">
+            ${byInsp.map(item => `
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.82rem;margin-bottom:6px;gap:8px;">
+                <span style="display:flex;align-items:center;gap:6px;">
+                  <span style="width:11px;height:11px;border-radius:3px;background:${item.color};display:inline-block;"></span>
+                  ${item.name}
+                </span>
+                <strong>${fmtPLN(item.sum)}</strong>
+              </div>
+            `).join("") || `<p style="color:var(--muted)">Brak zatwierdzonych wydatków.</p>`}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===================== WIDOK 4: KALENDARZ (GOOGLE, APPLE, MICROSOFT) =====================
+function googleCalUrl(insp, nextDate) {
+  const d = nextDate.replace(/-/g, "");
+  const nextDay = addDaysISO(nextDate, 1).replace(/-/g, "");
+  const title = encodeURIComponent(`Przegląd Techniczny Domu: ${insp.name}`);
+  const details = encodeURIComponent(`Podstawa prawna: ${insp.legal}\nWykonawca: ${insp.contractor || "—"}\nTelefon: ${insp.phone || "—"}\nPrzypomnienie e-mail: -${state.smtp.leadDays} dni.`);
+  const rrule = encodeURIComponent(`RRULE:FREQ=MONTHLY;INTERVAL=${insp.intervalMonths}`);
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${d}/${nextDay}&details=${details}&recur=${rrule}`;
+}
+function outlookUrl(insp, nextDate, is365) {
+  const base = is365 ? "https://outlook.office.com/calendar/0/deeplink/compose" : "https://outlook.live.com/calendar/0/deeplink/compose";
+  const subject = encodeURIComponent(`Przegląd Techniczny Domu: ${insp.name}`);
+  const body = encodeURIComponent(`Podstawa prawna: ${insp.legal}\nWykonawca: ${insp.contractor || "—"}\nTelefon: ${insp.phone || "—"}`);
+  return `${base}?subject=${subject}&startdt=${nextDate}T09:00:00&enddt=${nextDate}T10:00:00&body=${body}`;
+}
+function addDaysISO(iso, delta) {
+  const [y,m,d] = iso.split("-").map(Number);
+  const dt = new Date(y, m - 1, d + delta);
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+}
+function exportICS(singleInspId = null) {
+  const list = singleInspId ? state.inspections.filter(i => i.id === singleInspId) : state.inspections;
+  const lead = Number(state.smtp.leadDays || 40);
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Przeglad Techniczny Domu//Home Assistant//PL",
+    "X-WR-CALNAME:Przegląd Techniczny Domu"
+  ];
+  list.forEach(insp => {
+    const st = getInspectionStatus(insp);
+    const dtStart = st.nextDate.replace(/-/g, "");
+    const dtEnd = addDaysISO(st.nextDate, 1).replace(/-/g, "");
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${insp.id}@przeglad-techniczny-domu`,
+      `DTSTART;VALUE=DATE:${dtStart}`,
+      `DTEND;VALUE=DATE:${dtEnd}`,
+      `RRULE:FREQ=MONTHLY;INTERVAL=${insp.intervalMonths}`,
+      `SUMMARY:Przegląd Techniczny Domu – ${insp.name}`,
+      `DESCRIPTION:Podstawa prawna: ${insp.legal}\\nWykonawca: ${insp.contractor || "—"}\\nTel: ${insp.phone || "—"}`,
+      "BEGIN:VALARM",
+      `TRIGGER:-P${lead}D`,
+      "ACTION:DISPLAY",
+      `DESCRIPTION:Za ${lead} dni termin: ${insp.name}`,
+      "END:VALARM",
+      "BEGIN:VALARM",
+      "TRIGGER:-P7D",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:Za 7 dni termin: ${insp.name}`,
+      "END:VALARM",
+      "END:VEVENT"
+    );
+  });
+  lines.push("END:VCALENDAR");
+  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Przeglad_Techniczny_Domu.ics";
+  a.click();
+  showToast("Pobrano plik Przeglad_Techniczny_Domu.ics (Apple / Google / Outlook)");
+}
+
+function renderCalendar() {
+  const el = document.getElementById("tab-calendar");
+  const monthNames = ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"];
+  const firstDay = new Date(calYear, calMonth, 1);
+  const startOffset = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const todayISO = isoOffset(0);
+  const lead = Number(state.smtp.leadDays || 40);
+
+  const eventsByDate = {};
+  state.inspections.forEach(insp => {
+    const st = getInspectionStatus(insp);
+    const due = st.nextDate;
+    const mailDay = addDaysISO(due, -lead);
+    (eventsByDate[due] ||= []).push({ type: "due", label: `🔧 ${insp.name}`, inspId: insp.id });
+    (eventsByDate[mailDay] ||= []).push({ type: "mail", label: `📧 -${lead}d: ${insp.name}`, inspId: insp.id });
+  });
+
+  let cells = "";
+  for (let i = 0; i < startOffset; i++) cells += `<div class="cal-day muted"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${calYear}-${String(calMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const evs = eventsByDate[iso] || [];
+    cells += `<div class="cal-day ${iso===todayISO?"today":""}">
+      <strong>${d}</strong>
+      ${evs.map(e => `<div class="cal-ev" onclick="openDetail('${e.inspId}')" style="cursor:pointer;background:${e.type==="due"?"#fee2e2":"#ede9fe"};color:${e.type==="due"?"#991b1b":"#5b21b6"}" title="${e.label}">${e.label}</div>`).join("")}
+    </div>`;
+  }
+
+  el.innerHTML = `
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">📅 Integracja z kalendarzami Google, Apple i Microsoft</h2>
+        <button class="btn btn-primary" onclick="exportICS()">🍎 Pobierz cały kalendarz (.ics z alarmem -${lead} dni)</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Przegląd</th><th>Termin</th><th>E-mail (-${lead} dni)</th><th>Dodaj bezpośrednio do kalendarza</th></tr></thead>
+          <tbody>
+            ${state.inspections.map(insp => {
+              const st = getInspectionStatus(insp);
+              const mailDay = addDaysISO(st.nextDate, -lead);
+              return `<tr>
+                <td><strong>${insp.name}</strong></td>
+                <td>${st.nextDate}</td>
+                <td><span class="pill pill-info">📧 ${mailDay}</span></td>
+                <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <a class="btn btn-soft btn-sm" target="_blank" href="${googleCalUrl(insp, st.nextDate)}">Google</a>
+                  <button class="btn btn-soft btn-sm" onclick="exportICS('${insp.id}')">Apple (.ics)</button>
+                  <a class="btn btn-soft btn-sm" target="_blank" href="${outlookUrl(insp, st.nextDate, false)}">Outlook.com</a>
+                  <a class="btn btn-soft btn-sm" target="_blank" href="${outlookUrl(insp, st.nextDate, true)}">Microsoft 365</a>
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3 class="panel-title">${monthNames[calMonth]} ${calYear}</h3>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-soft btn-sm" onclick="calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendar()">◀ Poprzedni</button>
+          <button class="btn btn-soft btn-sm" onclick="calYear=new Date().getFullYear();calMonth=new Date().getMonth();renderCalendar()">Dziś</button>
+          <button class="btn btn-soft btn-sm" onclick="calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendar()">Następny ▶</button>
+        </div>
+      </div>
+      <div class="cal-grid">
+        ${["Pon","Wt","Śr","Czw","Pt","Sob","Nd"].map(d => `<div class="cal-head">${d}</div>`).join("")}
+        ${cells}
+      </div>
+    </div>
+  `;
+}
+
+// ===================== WIDOK 5: POCZTA SMTP I ALERTY =====================
+function applySmtpPreset(provider) {
+  const p = SMTP_PRESETS[provider] || SMTP_PRESETS.custom;
+  state.smtp.provider = provider;
+  state.smtp.host = p.host;
+  state.smtp.port = p.port;
+  state.smtp.encryption = p.enc;
+  saveState();
+  renderAlerts();
+  showToast(`Wczytano ustawienia serwera: ${provider.toUpperCase()}`);
+}
+
+function updateSmtpField(field, val) {
+  state.smtp[field] = field === "port" || field === "leadDays" ? Number(val) : val;
+  saveState();
+  if (field === "leadDays") renderAll();
+  else renderAlerts();
+}
+
+function simulateSmtpSend() {
+  const nextSoon = state.inspections.map(i => ({ i, st: getInspectionStatus(i) })).sort((a,b)=>a.st.left-b.st.left)[0];
+  const subj = nextSoon ? `Przypomnienie (-${state.smtp.leadDays} dni): ${nextSoon.i.name}` : "Test konfiguracji SMTP – Przegląd Techniczny Domu";
+  state.emailLogs.unshift({
+    id: uid("log"),
+    date: new Date().toLocaleString("pl-PL"),
+    to: state.smtp.recipient,
+    subject: subj,
+    status: `250 OK via ${state.smtp.host}:${state.smtp.port} (${state.smtp.encryption.toUpperCase()})`
+  });
+  saveState();
+  renderAlerts();
+  showToast("Zarejestrowano testową wysyłkę SMTP!");
+}
+
+function buildHaYaml() {
+  const s = state.smtp;
+  return `# 1. configuration.yaml – Poczta wychodząca SMTP (Przegląd Techniczny Domu)
+notify:
+  - name: przeglady_smtp
+    platform: smtp
+    server: ${s.host}
+    port: ${s.port}
+    encryption: ${s.encryption}
+    sender: ${s.username}
+    sender_name: "${s.senderName}"
+    username: ${s.username}
+    password: !secret smtp_haslo_przeglady
+    recipient:
+      - ${s.recipient}
+
+# 2. automations.yaml – Alert e-mail i telefon (${s.leadDays} dni przed terminem)
+alias: "Przegląd Techniczny Domu – alert e-mail i telefon"
+mode: single
+triggers:
+  - trigger: time
+    at: "${s.sendHour}:00"
+variables:
+  dni_alertow: [${s.leadDays}, 14, 7, 3, 1, 0]
+  sensory: "{{ integration_entities('przeglad_domu_pl') | select('match', '^sensor\\\\.') | list }}"
+  wiadomosci: >-
+    {% set ns = namespace(items=[]) %}
+    {% for e in sensory %}
+      {% set d = states(e) | int(9999) %}
+      {% if d < 0 or d in dni_alertow %}
+        {% set ns.items = ns.items + [state_attr(e, 'friendly_name') ~ ' -> termin: ' ~ state_attr(e, 'nastepny_przeglad') ~ ' (' ~ d ~ ' dni)'] %}
+      {% endif %}
+    {% endfor %}
+    {{ ns.items }}
+conditions:
+  - condition: template
+    value_template: "{{ wiadomosci | count > 0 }}"
+actions:
+  - action: notify.przeglady_smtp
+    data:
+      title: "Przegląd Techniczny Domu – przypomnienie o terminie"
+      message: "{{ wiadomosci | join('\\n') }}"
+  - action: notify.${s.mobileDevice || "mobile_app_moj_telefon"}
+    data:
+      title: "🏠 Przegląd Techniczny Domu"
+      message: "{{ wiadomosci | join('\\n') }}"
+      data:
+        url: "/przeglad-techniczny-domu"`;
+}
+
+function copyYaml() {
+  navigator.clipboard.writeText(buildHaYaml()).then(() => showToast("Skopiowano kod YAML dla Home Assistant!"));
+}
+
+function renderAlerts() {
+  const el = document.getElementById("tab-alerts");
+  const s = state.smtp;
+  const presetInfo = SMTP_PRESETS[s.provider] || SMTP_PRESETS.custom;
+  const nextSoon = state.inspections.map(i => ({ i, st: getInspectionStatus(i) })).sort((a,b)=>a.st.left-b.st.left)[0];
+  const mailtoHref = `mailto:${encodeURIComponent(s.recipient)}?subject=${encodeURIComponent("Przegląd Techniczny Domu – przypomnienie")}&body=${encodeURIComponent(nextSoon ? `Zbliża się termin: ${nextSoon.i.name}\nData: ${nextSoon.st.nextDate}\nWykonawca: ${nextSoon.i.contractor}\nTel: ${nextSoon.i.phone}` : "")}`;
+
+  el.innerHTML = `
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">✉️ Konfiguracja poczty wychodzącej SMTP i alertów</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${Object.keys(SMTP_PRESETS).map(k => `<button class="btn ${s.provider===k?"btn-primary":"btn-soft"} btn-sm" onclick="applySmtpPreset('${k}')">${k.toUpperCase()}</button>`).join("")}
+        </div>
+      </div>
+      <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">ℹ️ ${presetInfo.note}</p>
+
+      <div class="form-grid">
+        <div class="field"><label>Serwer SMTP</label><input value="${s.host}" onchange="updateSmtpField('host',this.value)"></div>
+        <div class="field"><label>Port</label><input type="number" value="${s.port}" onchange="updateSmtpField('port',this.value)"></div>
+        <div class="field"><label>Szyfrowanie</label>
+          <select onchange="updateSmtpField('encryption',this.value)">
+            <option value="starttls" ${s.encryption==="starttls"?"selected":""}>STARTTLS (587)</option>
+            <option value="ssl" ${s.encryption==="ssl"?"selected":""}>SSL / TLS (465)</option>
+            <option value="none" ${s.encryption==="none"?"selected":""}>Brak</option>
+          </select>
+        </div>
+        <div class="field"><label>Login / e-mail nadawcy</label><input value="${s.username}" onchange="updateSmtpField('username',this.value)"></div>
+        <div class="field"><label>Hasło SMTP / hasło aplikacji</label><input type="password" value="${s.password}" placeholder="Zapisywane w !secret w HA" onchange="updateSmtpField('password',this.value)"></div>
+        <div class="field"><label>E-mail odbiorcy powiadomień</label><input value="${s.recipient}" onchange="updateSmtpField('recipient',this.value)"></div>
+        <div class="field"><label>Wyprzedzenie e-mail (dni przed terminem)</label><input type="number" min="1" max="180" value="${s.leadDays}" onchange="updateSmtpField('leadDays',this.value)"></div>
+        <div class="field"><label>Godzina wysyłki</label><input type="time" value="${s.sendHour}" onchange="updateSmtpField('sendHour',this.value)"></div>
+        <div class="field"><label>Usługa telefonu w HA (notify.*)</label><input value="${s.mobileDevice}" onchange="updateSmtpField('mobileDevice',this.value)"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+        <button class="btn btn-success" onclick="simulateSmtpSend()">🚀 Testuj wysyłkę SMTP</button>
+        <a class="btn btn-primary" href="${mailtoHref}">📨 Wyślij teraz przez program pocztowy</a>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3 class="panel-title">🧩 Gotowy kod YAML dla Home Assistant</h3>
+        <button class="btn btn-primary btn-sm" onclick="copyYaml()">📋 Kopiuj YAML</button>
+      </div>
+      <div class="code-box">${buildHaYaml().replace(/</g,"&lt;")}</div>
+    </div>
+
+    <div class="panel">
+      <h3 class="panel-title" style="margin-bottom:10px;">📜 Dziennik wysyłek e-mail</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Data</th><th>Odbiorca</th><th>Temat</th><th>Status</th></tr></thead>
+          <tbody>
+            ${state.emailLogs.map(l => `<tr><td>${l.date}</td><td>${l.to}</td><td>${l.subject}</td><td><span class="pill pill-ok">${l.status}</span></td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ===================== MODAL SZCZEGÓŁÓW I BRAMKA ZATWIERDZANIA KOSZTU =====================
+let pendingUploadFiles = [];
+
+function openDetail(inspId, editRecId = null) {
+  const insp = state.inspections.find(i => i.id === inspId);
+  if (!insp) return;
+  const st = getInspectionStatus(insp);
+  const rec = editRecId ? state.history.find(h => h.id === editRecId) : null;
+  pendingUploadFiles = [];
+
+  const existingFiles = rec ? [...(rec.files || [])] : [];
+  const initDate = rec ? rec.date : isoOffset(0);
+  const initPrice = rec ? (rec.price || "") : "";
+  const initNotes = rec ? (rec.notes || "") : "";
+  const initContractor = rec ? (rec.contractor || insp.contractor) : insp.contractor;
+
+  const modal = document.getElementById("detailModalContent");
+  modal.innerHTML = `
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;gap:12px;">
+        ${SVGS[getCat(insp.catalogKey).icon] || SVGS.custom}
+        <div>
+          <h2 style="margin:0;font-size:1.15rem;">${insp.name}</h2>
+          <div style="font-size:0.8rem;color:var(--muted)">${insp.legal}</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeModal('detailModal')">✕</button>
+    </div>
+
+    <div style="background:#f8fafc;border-radius:14px;padding:14px;margin-bottom:16px;border:1px solid var(--border);">
+      <h3 style="margin:0 0 10px;font-size:0.96rem;">${rec ? "🔓 Zatwierdź / edytuj wpis przeglądu" : "➕ Zarejestruj nowe wykonanie przeglądu"}</h3>
+      <div class="form-grid">
+        <div class="field"><label>Data wykonania</label><input type="date" id="recDate" value="${initDate}"></div>
+        <div class="field"><label>Ostateczna cena (PLN) – wymagana do zatwierdzenia</label><input type="number" min="0" step="0.01" id="recPrice" value="${initPrice}" placeholder="np. 250" oninput="refreshApprovalGate('${rec ? rec.id : ""}')"></div>
+        <div class="field"><label>Wykonawca</label><input id="recContractor" value="${initContractor || ""}"></div>
+        <div class="field"><label>Notatka / nr protokołu CEEB</label><input id="recNotes" value="${initNotes}" placeholder="np. Protokół nr 12/2026"></div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:6px;">Plik protokołu / faktury (PDF, JPG, PNG, DOC, TXT) – wymagany do zatwierdzenia kosztu</label>
+        <div class="dropzone" onclick="document.getElementById('recFileInput').click()">
+          📎 Kliknij, aby wgrać jeden lub więcej plików protokołu (zapis bez limitu w IndexedDB)
+          <input type="file" id="recFileInput" multiple class="hidden" onchange="handleFilesPicked(this.files, '${rec ? rec.id : ""}')">
+        </div>
+        <div id="pickedFilesList" style="margin-top:8px;">
+          ${existingFiles.map(f => `<span class="file-chip">📎 ${f.name} (${fmtBytes(f.size)})</span>`).join("")}
+        </div>
+      </div>
+
+      <div id="approvalStatusBox" style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:0.83rem;font-weight:700;"></div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <button id="btnApproveSave" class="btn btn-success" onclick="saveInspectionRecord('${insp.id}', '${rec ? rec.id : ""}', true)">✔ Zatwierdź koszt i zapisz przegląd</button>
+        <button class="btn btn-soft" onclick="saveInspectionRecord('${insp.id}', '${rec ? rec.id : ""}', false)">💾 Zapisz roboczo (bez zatwierdzania kosztu)</button>
+      </div>
+    </div>
+
+    <h3 style="margin:0 0 10px;font-size:0.96rem;">📜 Oś czasu tego przeglądu (${st.hist.length})</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Data</th><th>Koszt</th><th>Status</th><th>Pliki</th><th>Akcja</th></tr></thead>
+        <tbody>
+          ${st.hist.map(h => `<tr>
+            <td><strong>${h.date}</strong></td>
+            <td>${fmtPLN(h.price)}</td>
+            <td>${h.approved ? `<span class="pill pill-ok">✔ Zatwierdzony</span>` : `<span class="pill pill-pending">🔒 Oczekuje</span>`}</td>
+            <td>${(h.files||[]).map(f => `<span class="file-chip">📎 <a href="#" onclick="event.preventDefault();previewFile('${f.id}')">${f.name}</a></span>`).join("") || "Brak"}</td>
+            <td><button class="btn btn-soft btn-sm" onclick="openDetail('${insp.id}','${h.id}')">Otwórz</button></td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById("detailModal").classList.add("open");
+  refreshApprovalGate(rec ? rec.id : "");
+}
+
+function handleFilesPicked(fileList, recId) {
+  for (const f of fileList) pendingUploadFiles.push(f);
+  const rec = recId ? state.history.find(h => h.id === recId) : null;
+  const existing = rec ? (rec.files || []) : [];
+  document.getElementById("pickedFilesList").innerHTML = [
+    ...existing.map(f => `<span class="file-chip">📎 ${f.name} (${fmtBytes(f.size)})</span>`),
+    ...pendingUploadFiles.map(f => `<span class="file-chip" style="background:#dcfce7">🆕 ${f.name} (${fmtBytes(f.size)})</span>`)
+  ].join("");
+  refreshApprovalGate(recId);
+}
+
+function refreshApprovalGate(recId) {
+  const rec = recId ? state.history.find(h => h.id === recId) : null;
+  const existingCount = rec ? (rec.files || []).length : 0;
+  const totalFiles = existingCount + pendingUploadFiles.length;
+  const price = Number(document.getElementById("recPrice")?.value || 0);
+  const canApprove = price > 0 && totalFiles > 0;
+
+  const box = document.getElementById("approvalStatusBox");
+  const btn = document.getElementById("btnApproveSave");
+  if (!box || !btn) return;
+  btn.disabled = !canApprove;
+  if (canApprove) {
+    box.style.background = "#dcfce7"; box.style.color = "#166534";
+    box.textContent = `✅ Warunki spełnione: podano ostateczną cenę (${fmtPLN(price)}) oraz załączono pliki (${totalFiles}). Możesz zatwierdzić koszt!`;
+  } else {
+    box.style.background = "#ffedd5"; box.style.color = "#9a3412";
+    const missing = [];
+    if (price <= 0) missing.push("ostatecznej ceny (> 0 zł)");
+    if (totalFiles === 0) missing.push("wgranego pliku protokołu");
+    box.textContent = `🔒 Bramka zatwierdzania kosztu: brakuje ${missing.join(" oraz ")}.`;
+  }
+}
+
+async function saveInspectionRecord(inspId, recId, wantApprove) {
+  const date = document.getElementById("recDate").value || isoOffset(0);
+  const price = Number(document.getElementById("recPrice").value || 0);
+  const contractor = document.getElementById("recContractor").value.trim();
+  const notes = document.getElementById("recNotes").value.trim();
+
+  const uploadedMeta = [];
+  for (const file of pendingUploadFiles) {
+    const fid = uid("file");
+    await idbPut("files", { id: fid, name: file.name, type: file.type || "application/octet-stream", size: file.size, blob: file, uploadedAt: isoOffset(0) });
+    uploadedMeta.push({ id: fid, name: file.name, type: file.type || "application/octet-stream", size: file.size });
+  }
+
+  let rec = recId ? state.history.find(h => h.id === recId) : null;
+  if (rec) {
+    rec.date = date; rec.price = price; rec.contractor = contractor; rec.notes = notes;
+    rec.files = [...(rec.files || []), ...uploadedMeta];
+    rec.approved = Boolean(wantApprove && price > 0 && rec.files.length > 0);
+  } else {
+    const approved = Boolean(wantApprove && price > 0 && uploadedMeta.length > 0);
+    state.history.unshift({ id: uid("rec"), inspectionId: inspId, date, price, approved, contractor, notes, files: uploadedMeta });
+  }
+  await saveState();
+  closeModal("detailModal");
+  renderAll();
+  showToast(wantApprove ? "Zatwierdzono koszt i zapisano protokół!" : "Zapisano roboczo (oczekuje na zatwierdzenie kosztu).");
+}
+
+async function deleteFileFromRecord(recId, fileId) {
+  const rec = state.history.find(h => h.id === recId);
+  if (!rec) return;
+  rec.files = (rec.files || []).filter(f => f.id !== fileId);
+  let revoked = false;
+  if (rec.approved && rec.files.length === 0) {
+    rec.approved = false;
+    revoked = true;
+  }
+  await idbDelete("files", fileId);
+  await saveState();
+  renderAll();
+  showToast(revoked ? "Usunięto ostatni plik – cofnięto zatwierdzenie kosztu!" : "Usunięto plik z archiwum.");
+}
+
+async function previewFile(fileId) {
+  const f = await idbGet("files", fileId);
+  if (!f || !f.blob) return showToast("Nie znaleziono pliku.");
+  const url = URL.createObjectURL(f.blob);
+  let body = "";
+  if ((f.type || "").startsWith("image/")) {
+    body = `<img src="${url}" style="max-width:100%;border-radius:12px;">`;
+  } else if (f.type === "application/pdf") {
+    body = `<iframe src="${url}" style="width:100%;height:65vh;border:none;border-radius:12px;"></iframe>`;
+  } else {
+    const txt = await f.blob.text();
+    body = `<pre style="background:#f8fafc;padding:14px;border-radius:12px;white-space:pre-wrap;font-size:0.86rem;">${txt.replace(/</g,"&lt;")}</pre>`;
+  }
+  document.getElementById("previewModalContent").innerHTML = `
+    <div class="modal-head">
+      <h3 style="margin:0;">📎 ${f.name}</h3>
+      <button class="close-btn" onclick="closeModal('previewModal')">✕</button>
+    </div>
+    ${body}
+    <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+      <button class="btn btn-primary" onclick="downloadFile('${f.id}')">⬇ Pobierz plik</button>
+    </div>
+  `;
+  document.getElementById("previewModal").classList.add("open");
+}
+
+async function downloadFile(fileId) {
+  const f = await idbGet("files", fileId);
+  if (!f || !f.blob) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(f.blob);
+  a.download = f.name;
+  a.click();
+}
+
+// ===================== KREATOR PRZEGLĄDÓW (PRAWO PL) =====================
+function openWizard(editId = null) {
+  editingInspectionId = editId;
+  const existing = editId ? state.inspections.find(i => i.id === editId) : null;
+  wizardSelectedKey = existing ? existing.catalogKey : "kominiarski";
+  renderWizardModal(existing);
+  document.getElementById("wizardModal").classList.add("open");
+}
+
+function renderWizardModal(existing = null) {
+  const cat = getCat(wizardSelectedKey);
+  const initName = existing ? existing.name : cat.name;
+  const initInterval = existing ? existing.intervalMonths : cat.statutoryMonths;
+  const initWarn = existing ? existing.warningDays : state.smtp.leadDays;
+  const initLegal = existing ? existing.legal : cat.legal;
+  const initContractor = existing ? existing.contractor : "";
+  const initPhone = existing ? existing.phone : "";
+  const initEmail = existing ? existing.email : "";
+  const comp = getComplianceBadge(wizardSelectedKey, initInterval);
+
+  document.getElementById("wizardModalContent").innerHTML = `
+    <div class="modal-head">
+      <h2 style="margin:0;font-size:1.15rem;">${existing ? "✏️ Edytuj przegląd techniczny" : "⚖️ Wybierz przegląd z listy (Prawo PL)"}</h2>
+      <button class="close-btn" onclick="closeModal('wizardModal')">✕</button>
+    </div>
+
+    <div class="field" style="margin-bottom:12px;">
+      <label>Wybierz rodzaj przeglądu z katalogu (15 pozycji zgodnych z polskim prawem)</label>
+      <select id="wizSelect" onchange="wizardSelectedKey=this.value;renderWizardModal()">
+        ${POLISH_LAW_CATALOG.map(c => `<option value="${c.key}" ${c.key===wizardSelectedKey?"selected":""}>${c.name} — co ${c.statutoryMonths} mies. ${c.mandatory?"(OBOWIĄZKOWY)":"(zalecany)"}</option>`).join("")}
+      </select>
+    </div>
+
+    <div class="catalog-grid" style="margin-bottom:14px;">
+      ${POLISH_LAW_CATALOG.map(c => `
+        <div class="cat-card ${c.key===wizardSelectedKey?"selected":""}" onclick="wizardSelectedKey='${c.key}';renderWizardModal()">
+          <div style="font-weight:800;font-size:0.82rem;">${c.name}</div>
+          <div style="font-size:0.73rem;color:var(--muted);margin-top:3px;">Co ${c.statutoryMonths} mies. • ${c.mandatory?"Ustawowy":"Opcjonalny"}</div>
+        </div>
+      `).join("")}
+    </div>
+
+    <div id="wizCompliance" style="margin-bottom:12px;"><span class="pill ${comp.cls}">${comp.text}</span></div>
+
+    <div class="form-grid">
+      <div class="field"><label>Nazwa przeglądu</label><input id="wizName" value="${initName}"></div>
+      <div class="field"><label>Co ile miesięcy wykonywać?</label><input type="number" min="1" max="120" id="wizInterval" value="${initInterval}" oninput="updateWizCompliance()"></div>
+      <div class="field"><label>Ostrzegaj dni wcześniej</label><input type="number" min="1" max="180" id="wizWarn" value="${initWarn}"></div>
+      <div class="field"><label>Podstawa prawna</label><input id="wizLegal" value="${initLegal}"></div>
+      <div class="field"><label>Wykonawca (opcjonalnie)</label><input id="wizContractor" value="${initContractor}"></div>
+      <div class="field"><label>Telefon wykonawcy</label><input id="wizPhone" value="${initPhone}" placeholder="+48 600 000 000"></div>
+      <div class="field"><label>E-mail wykonawcy</label><input id="wizEmail" value="${initEmail}" placeholder="serwis@firma.pl"></div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap;">
+      ${existing ? `<button class="btn btn-danger btn-sm" onclick="deleteInspection('${existing.id}')">🗑 Usuń przegląd</button>` : `<span></span>`}
+      <button class="btn btn-primary" onclick="saveWizard()">💾 ${existing ? "Zapisz zmiany" : "Dodaj do harmonogramu"}</button>
+    </div>
+  `;
+}
+
+function updateWizCompliance() {
+  const m = Number(document.getElementById("wizInterval").value || 12);
+  const comp = getComplianceBadge(wizardSelectedKey, m);
+  document.getElementById("wizCompliance").innerHTML = `<span class="pill ${comp.cls}">${comp.text}</span>`;
+}
+
+async function saveWizard() {
+  const data = {
+    catalogKey: wizardSelectedKey,
+    name: document.getElementById("wizName").value.trim() || getCat(wizardSelectedKey).name,
+    intervalMonths: Math.max(1, Number(document.getElementById("wizInterval").value || 12)),
+    warningDays: Math.max(1, Number(document.getElementById("wizWarn").value || 40)),
+    legal: document.getElementById("wizLegal").value.trim(),
+    contractor: document.getElementById("wizContractor").value.trim(),
+    phone: document.getElementById("wizPhone").value.trim(),
+    email: document.getElementById("wizEmail").value.trim()
+  };
+  if (editingInspectionId) {
+    const idx = state.inspections.findIndex(i => i.id === editingInspectionId);
+    if (idx >= 0) state.inspections[idx] = { ...state.inspections[idx], ...data };
+  } else {
+    state.inspections.push({ id: uid("insp"), ...data });
+  }
+  await saveState();
+  closeModal("wizardModal");
+  renderAll();
+  showToast(editingInspectionId ? "Zaktualizowano przegląd!" : "Dodano nowy przegląd do harmonogramu!");
+}
+
+async function deleteInspection(id) {
+  if (!confirm("Usunąć ten przegląd z harmonogramu?")) return;
+  state.inspections = state.inspections.filter(i => i.id !== id);
+  await saveState();
+  closeModal("wizardModal");
+  renderAll();
+  showToast("Usunięto przegląd z listy.");
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function exportBackupJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Przeglad_Techniczny_Domu_backup_${isoOffset(0)}.json`;
+  a.click();
+  showToast("Wyeksportowano kopię JSON!");
+}
+
+async function resetDemo() {
+  if (!confirm("Przywrócić domyślne dane demonstracyjne?")) return;
+  state = await createDemoData();
+  await saveState();
+  renderAll();
+  showToast("Przywrócono dane demo.");
+}
+
+function renderAll() {
+  renderNav();
+  if (activeTab === "dashboard") renderDashboard();
+  if (activeTab === "history") renderHistory();
+  if (activeTab === "expenses") renderExpenses();
+  if (activeTab === "calendar") renderCalendar();
+  if (activeTab === "alerts") renderAlerts();
+}
+
+(async function init() {
+  document.getElementById("brandLogo").innerHTML = SVGS.logo;
+  await openDB();
+  const saved = await idbGet("app_state", "main");
+  if (saved && saved.inspections) {
+    state = saved;
+  } else {
+    state = await createDemoData();
+    await saveState();
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>

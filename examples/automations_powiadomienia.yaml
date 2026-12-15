@@ -1,0 +1,65 @@
+# Automatyzacja powiadomień na telefon i e-mail (40 dni przed terminem)
+# Wklej w Ustawienia -> Automatyzacje oraz sceny -> Edytuj w YAML
+alias: "Przegląd Techniczny Domu – powiadomienia na telefon i e-mail"
+description: "Automatyczne przypomnienia z integracji przeglad_domu_pl (40, 14, 7, 3, 1, 0 dni przed terminem oraz codziennie po terminie)."
+mode: single
+
+triggers:
+  - trigger: time
+    at: "09:00:00"
+
+variables:
+  dni_przypomnien: [40, 14, 7, 3, 1, 0]
+  wszystkie_sensory: >-
+    {{ integration_entities('przeglad_domu_pl')
+       | select('match', '^sensor\.')
+       | list }}
+  do_powiadomienia: >-
+    {% set ns = namespace(items=[]) %}
+    {% for ent in wszystkie_sensory %}
+      {% set dni = states(ent) | int(9999) %}
+      {% if dni < 0 or dni in dni_przypomnien %}
+        {% set nazwa = state_attr(ent, 'friendly_name') | replace(' Dni do przeglądu', '') %}
+        {% set termin = state_attr(ent, 'nastepny_przeglad') %}
+        {% set ikona = '🔴 PO TERMINIE' if dni < 0 else ('🟠 PILNE' if dni <= 7 else '🟡 PRZYPOMNIENIE') %}
+        {% set ns.items = ns.items + [ikona ~ ': ' ~ nazwa ~ ' (' ~ dni ~ ' dni, termin: ' ~ termin ~ ')'] %}
+      {% endif %}
+    {% endfor %}
+    {{ ns.items }}
+  czy_pilne: >-
+    {% set ns = namespace(urgent=false) %}
+    {% for ent in wszystkie_sensory %}
+      {% if states(ent) | int(9999) <= 7 %}
+        {% set ns.urgent = true %}
+      {% endif %}
+    {% endfor %}
+    {{ ns.urgent }}
+
+conditions:
+  - condition: template
+    value_template: "{{ do_powiadomienia | count > 0 }}"
+
+actions:
+  # 1. Powiadomienie na telefon (podmień nazwę swojego urządzenia)
+  - action: notify.mobile_app_TWOJ_TELEFON
+    data:
+      title: >-
+        {{ '🚨 Pilny przegląd techniczny domu!' if czy_pilne else '🏠 Przypomnienie o przeglądzie domu' }}
+      message: "{{ do_powiadomienia | join('\n') }}"
+      data:
+        url: "/przeglad-techniczny-domu"
+        clickAction: "/przeglad-techniczny-domu"
+        color: "{{ '#E53935' if czy_pilne else '#FB8C00' }}"
+        notification_icon: "mdi:home-alert"
+        channel: "PrzegladyDomu"
+        importance: "{{ 'high' if czy_pilne else 'default' }}"
+        group: "przeglady-domu"
+        push:
+          interruption-level: "{{ 'time-sensitive' if czy_pilne else 'active' }}"
+
+  # 2. Opcjonalnie: wysyłka e-mail przez skonfigurowaną usługę notify.przeglady_smtp
+  # Odkomentuj poniższy blok po dodaniu konfiguracji SMTP w configuration.yaml
+  # - action: notify.przeglady_smtp
+  #   data:
+  #     title: "Przegląd Techniczny Domu – przypomnienie o terminie"
+  #     message: "{{ do_powiadomienia | join('\n') }}"

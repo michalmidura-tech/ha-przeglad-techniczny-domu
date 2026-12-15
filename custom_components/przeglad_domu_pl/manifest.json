@@ -1,0 +1,17 @@
+{
+  "domain": "przeglad_domu_pl",
+  "name": "Przegląd Techniczny Domu",
+  "version": "1.0.0",
+  "documentation": "https://github.com/michalmidura-tech/ha-przeglad-techniczny-domu",
+  "issue_tracker": "https://github.com/michalmidura-tech/ha-przeglad-techniczny-domu/issues",
+  "codeowners": [
+    "@michalmidura-tech"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http",
+    "frontend"
+  ],
+  "iot_class": "calculated",
+  "requirements": []
+}
