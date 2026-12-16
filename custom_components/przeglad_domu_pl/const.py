@@ -22,6 +22,8 @@ CONF_CONTRACTOR = "contractor"
 CONF_PHONE = "phone"
 CONF_EMAIL = "email"
 CONF_PRICE = "price"
+CONF_ADDRESS = "address"
+CONF_LICENSE = "license_number"
 
 DEFAULT_WARNING_DAYS = 40
 

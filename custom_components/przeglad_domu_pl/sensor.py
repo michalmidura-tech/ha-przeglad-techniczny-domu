@@ -13,12 +13,14 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_change
 
 from .const import (
+    CONF_ADDRESS,
     CONF_CONTRACTOR,
     CONF_EMAIL,
     CONF_INSPECTION_TYPE,
     CONF_INTERVAL_MONTHS,
     CONF_LAST_DATE,
     CONF_LEGAL_BASIS,
+    CONF_LICENSE,
     CONF_NAME,
     CONF_PHONE,
     CONF_PRICE,
@@ -90,6 +92,8 @@ class PrzegladDaysLeftSensor(SensorEntity):
             "dni_ostrzegania": warning_days,
             "podstawa_prawna": self._entry.data[CONF_LEGAL_BASIS],
             "wykonawca": self._entry.data.get(CONF_CONTRACTOR, ""),
+            "numer_uprawnien": self._entry.data.get(CONF_LICENSE, ""),
+            "adres_wykonawcy": self._entry.data.get(CONF_ADDRESS, ""),
             "telefon": self._entry.data.get(CONF_PHONE, ""),
             "email": self._entry.data.get(CONF_EMAIL, ""),
             "cena_pln": self._entry.data.get(CONF_PRICE, 0),

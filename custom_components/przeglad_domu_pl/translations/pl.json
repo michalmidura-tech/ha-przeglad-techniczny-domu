@@ -20,7 +20,9 @@
           "contractor": "Wykonawca (opcjonalnie)",
           "phone": "Telefon wykonawcy (opcjonalnie)",
           "email": "E-mail wykonawcy (opcjonalnie)",
-          "price": "Ostatnia cena w PLN (opcjonalnie)"
+          "price": "Ostatnia cena w PLN (opcjonalnie)",
+          "license_number": "Numer uprawnień serwisanta (opcjonalnie)",
+          "address": "Adres serwisanta (opcjonalnie)"
         }
       }
     }
@@ -38,7 +40,9 @@
           "contractor": "Wykonawca",
           "phone": "Telefon wykonawcy",
           "email": "E-mail wykonawcy",
-          "price": "Cena przeglądu (PLN)"
+          "price": "Cena przeglądu (PLN)",
+          "license_number": "Numer uprawnień serwisanta",
+          "address": "Adres serwisanta"
         }
       }
     }

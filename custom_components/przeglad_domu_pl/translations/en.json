@@ -20,7 +20,9 @@
           "contractor": "Contractor (optional)",
           "phone": "Contractor phone (optional)",
           "email": "Contractor email (optional)",
-          "price": "Last price in PLN (optional)"
+          "price": "Last price in PLN (optional)",
+          "license_number": "Technician license number (optional)",
+          "address": "Technician address (optional)"
         }
       }
     }
@@ -38,7 +40,9 @@
           "contractor": "Contractor",
           "phone": "Contractor phone",
           "email": "Contractor email",
-          "price": "Price (PLN)"
+          "price": "Price (PLN)",
+          "license_number": "Technician license number",
+          "address": "Technician address"
         }
       }
     }

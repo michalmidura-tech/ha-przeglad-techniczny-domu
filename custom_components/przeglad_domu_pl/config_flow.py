@@ -16,12 +16,14 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import (
+    CONF_ADDRESS,
     CONF_CONTRACTOR,
     CONF_EMAIL,
     CONF_INSPECTION_TYPE,
     CONF_INTERVAL_MONTHS,
     CONF_LAST_DATE,
     CONF_LEGAL_BASIS,
+    CONF_LICENSE,
     CONF_NAME,
     CONF_PHONE,
     CONF_PRICE,
@@ -77,6 +79,8 @@ class PrzegladDomuConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_WARNING_DAYS: int(user_input[CONF_WARNING_DAYS]),
                 CONF_LEGAL_BASIS: user_input[CONF_LEGAL_BASIS],
                 CONF_CONTRACTOR: user_input.get(CONF_CONTRACTOR, ""),
+                CONF_LICENSE: user_input.get(CONF_LICENSE, ""),
+                CONF_ADDRESS: user_input.get(CONF_ADDRESS, ""),
                 CONF_PHONE: user_input.get(CONF_PHONE, ""),
                 CONF_EMAIL: user_input.get(CONF_EMAIL, ""),
                 CONF_PRICE: float(user_input.get(CONF_PRICE, 0)),
@@ -107,6 +111,8 @@ class PrzegladDomuConfigFlow(ConfigFlow, domain=DOMAIN):
                     CONF_LEGAL_BASIS, default=preset["legal_basis"]
                 ): selector.TextSelector(),
                 vol.Optional(CONF_CONTRACTOR, default=""): selector.TextSelector(),
+                vol.Optional(CONF_LICENSE, default=""): selector.TextSelector(),
+                vol.Optional(CONF_ADDRESS, default=""): selector.TextSelector(),
                 vol.Optional(CONF_PHONE, default=""): selector.TextSelector(),
                 vol.Optional(CONF_EMAIL, default=""): selector.TextSelector(),
                 vol.Optional(CONF_PRICE, default=0): selector.NumberSelector(
@@ -137,6 +143,8 @@ class PrzegladDomuOptionsFlow(OptionsFlow):
                 CONF_WARNING_DAYS: int(user_input[CONF_WARNING_DAYS]),
                 CONF_LEGAL_BASIS: user_input[CONF_LEGAL_BASIS],
                 CONF_CONTRACTOR: user_input.get(CONF_CONTRACTOR, ""),
+                CONF_LICENSE: user_input.get(CONF_LICENSE, ""),
+                CONF_ADDRESS: user_input.get(CONF_ADDRESS, ""),
                 CONF_PHONE: user_input.get(CONF_PHONE, ""),
                 CONF_EMAIL: user_input.get(CONF_EMAIL, ""),
                 CONF_PRICE: float(user_input.get(CONF_PRICE, 0)),
@@ -169,6 +177,12 @@ class PrzegladDomuOptionsFlow(OptionsFlow):
                 ): selector.TextSelector(),
                 vol.Optional(
                     CONF_CONTRACTOR, default=d.get(CONF_CONTRACTOR, "")
+                ): selector.TextSelector(),
+                vol.Optional(
+                    CONF_LICENSE, default=d.get(CONF_LICENSE, "")
+                ): selector.TextSelector(),
+                vol.Optional(
+                    CONF_ADDRESS, default=d.get(CONF_ADDRESS, "")
                 ): selector.TextSelector(),
                 vol.Optional(CONF_PHONE, default=d.get(CONF_PHONE, "")): selector.TextSelector(),
                 vol.Optional(CONF_EMAIL, default=d.get(CONF_EMAIL, "")): selector.TextSelector(),
