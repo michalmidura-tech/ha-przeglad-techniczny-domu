@@ -10,6 +10,14 @@ W pakiecie znajduje się wbudowany, **graficzny panel boczny („Przegląd Domu�
 
 ---
 
+## Co nowego w wersji v1.2.0
+
+* **Prawdziwa wysyłka poczty SMTP z backendu Home Assistant** (`smtp_api.py`) — koniec z samą symulacją w przeglądarce; integracja łączy się bezpośrednio z Twoim serwerem SMTP (SSL/TLS 465, STARTTLS 587, Hostido, Gmail, WP, Onet, Interia, Outlook, iCloud).
+* **Pełny log połączenia i logowania SMTP** w czasie rzeczywistym (DNS, wersja TLS, certyfikat, pełny dialog SMTP z automatycznym maskowaniem hasła) + przycisk **Testuj samo logowanie SMTP** + zapis w logach Home Assistant.
+* **Ochrona przed pomyłką portu i szyfrowania** (automatyczne ostrzeżenie przy konfiguracji np. 465 + STARTTLS).
+
+---
+
 ## Co nowego w wersji v1.1.0
 
 * **Nowy graficzny Dashboard**: interaktywna wektorowa **Mapa Przeglądów Domu** z 7 animowanymi pinezkami, pierścieniowy **Indeks Bezpieczeństwa Domu**, karty KPI 3D, oś najbliższych terminów oraz karty z kołowymi miernikami cyklu.

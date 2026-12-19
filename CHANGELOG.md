@@ -1,5 +1,12 @@
 # Historia zmian (Changelog)
 
+## v1.2.0 (2026-12)
+- Dodano prawdziwy backend wysyłki e-mail SMTP w Home Assistant (`smtp_api.py` + punkty API `/api/przeglad_domu_pl/smtp_send` i `/api/przeglad_domu_pl/smtp_logs`).
+- Dodano **pełne logowanie sesji SMTP** krok po kroku (DNS, TCP, TLS/certyfikat, `EHLO`, `AUTH` z automatycznym maskowaniem hasła, `MAIL FROM`, `RCPT TO`, `DATA`, odpowiedź `250 OK` lub dokładny kod błędu i podpowiedź po polsku).
+- Dodano przycisk **Testuj samo logowanie SMTP** (weryfikacja logowania bez wysyłki wiadomości), eksport/kopiowanie logu oraz zapis błędów w logach systemowych Home Assistant.
+- Dodano automatyczne dopasowywanie portu przy zmianie szyfrowania (465 = SSL/TLS, 587 = STARTTLS) oraz ostrzeżenie przed ich niezgodnością.
+- Dodano opcję pomijania niezgodności nazwy certyfikatu SSL dla własnych serwerów hostingowych.
+
 ## v1.1.0 (2026-12)
 - Przebudowano Dashboard na wersję graficzną z interaktywną mapą domu (7 animowanych pinezek SVG), pierścieniowym Indeksem Bezpieczeństwa Domu, kartami KPI 3D, osią najbliższych terminów i kartami z kołowym miernikiem cyklu.
 - Dodano zakładkę **Kontakty** – pełna baza serwisantów z numerem uprawnień, adresem, szybkim dzwonieniem, wysyłką e-maila, mapą i autouzupełnianiem w kreatorze przeglądów.

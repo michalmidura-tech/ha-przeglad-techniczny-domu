@@ -404,6 +404,40 @@
       text-align: center; font-size: 0.78rem; color: var(--muted);
       margin-top: 28px; padding-top: 14px; border-top: 1px solid rgba(203,213,225,0.75);
     }
+    .smtp-console {
+      background: #0b1120;
+      color: #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.77rem;
+      line-height: 1.5;
+      max-height: 360px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid #1e293b;
+    }
+    .smtp-warn-box {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #991b1b;
+      border-radius: 13px;
+      padding: 10px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .smtp-ok-box {
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      color: #065f46;
+      border-radius: 13px;
+      padding: 10px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -433,7 +467,7 @@
   <main id="tab-alerts" class="hidden"></main>
 
   <footer class="footer-note">
-    <strong>Przegląd Techniczny Domu</strong> (v1.1.0) • Autor: Michał Midura • Wszystkie protokoły, koszty, kontakty serwisantów i ustawienia przechowywane są wyłącznie lokalnie w bazie IndexedDB przeglądarki / Home Assistant.
+    <strong>Przegląd Techniczny Domu</strong> (v1.2.0) • Autor: Michał Midura • Wszystkie protokoły, koszty, kontakty serwisantów i ustawienia przechowywane są wyłącznie lokalnie w bazie IndexedDB przeglądarki / Home Assistant.
   </footer>
 </div>
 
@@ -651,7 +685,8 @@ function createEmptyState() {
       senderName: "Przegląd Techniczny Domu",
       recipient: "",
       leadDays: 40,
-      sendHour: "09:00"
+      sendHour: "09:00",
+      allowInsecureTls: false
     },
     emailLogs: []
   };
@@ -1517,7 +1552,11 @@ async function deleteContact(id) {
   showToast("Usunięto kontakt.");
 }
 
-// ===================== WIDOK 6: POCZTA SMTP I ALERTY (BEZ GENERATORA YAML) =====================
+// ===================== WIDOK 6: POCZTA SMTP I PEŁNE LOGOWANIE =====================
+let smtpBusy = false;
+let smtpLastResult = null;
+let selectedLogTranscript = null;
+
 function applySmtpPreset(provider) {
   const p = SMTP_PRESETS[provider] || SMTP_PRESETS.custom;
   state.smtp.provider = provider;
@@ -1526,34 +1565,217 @@ function applySmtpPreset(provider) {
   state.smtp.encryption = p.enc;
   saveState();
   renderAlerts();
-  showToast(`Wczytano ustawienia serwera: ${provider.toUpperCase()}`);
+  showToast(`Wczytano ustawienia serwera: ${provider.toUpperCase()} (${p.port} / ${p.enc.toUpperCase()})`);
 }
+
 function updateSmtpField(field, val) {
-  state.smtp[field] = field === "port" || field === "leadDays" ? Number(val) : val;
+  if (field === "port" || field === "leadDays") {
+    state.smtp[field] = Number(val);
+  } else if (field === "allowInsecureTls") {
+    state.smtp[field] = Boolean(val);
+  } else {
+    state.smtp[field] = val;
+  }
+
+  // Automatycznie dopasuj standardowy port przy zmianie szyfrowania (zapobiega pomyłce 465 + STARTTLS)
+  if (field === "encryption") {
+    if (val === "ssl" && (state.smtp.port === 587 || state.smtp.port === 25 || !state.smtp.port)) {
+      state.smtp.port = 465;
+    } else if (val === "starttls" && (state.smtp.port === 465 || state.smtp.port === 25 || !state.smtp.port)) {
+      state.smtp.port = 587;
+    }
+  }
   saveState();
   if (field === "leadDays") renderAll();
   else renderAlerts();
 }
-function simulateSmtpSend() {
-  const nextSoon = state.inspections.map(i => ({ i, st: getInspectionStatus(i) })).sort((a,b)=>a.st.left-b.st.left)[0];
-  const subj = nextSoon ? `Przypomnienie (-${state.smtp.leadDays} dni): ${nextSoon.i.name}` : "Test konfiguracji SMTP – Przegląd Techniczny Domu";
-  state.emailLogs.unshift({
-    id: uid("log"),
-    date: new Date().toLocaleString("pl-PL"),
-    to: state.smtp.recipient || "(nie wpisano odbiorcy)",
-    subject: subj,
-    status: `250 OK via ${state.smtp.host}:${state.smtp.port} (${state.smtp.encryption.toUpperCase()})`
-  });
-  saveState();
-  renderAlerts();
-  showToast("Zarejestrowano testową wysyłkę SMTP!");
+
+function getHaHass() {
+  try {
+    const haEl = window.parent?.document?.querySelector("home-assistant");
+    if (haEl && haEl.hass) return haEl.hass;
+  } catch (e) {}
+  return null;
 }
+
+function getHaAccessToken() {
+  try {
+    const hass = getHaHass();
+    if (hass?.auth?.data?.access_token) return hass.auth.data.access_token;
+  } catch (e) {}
+  try {
+    const raw = window.parent?.localStorage?.getItem("hassTokens") || localStorage.getItem("hassTokens");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.access_token) return parsed.access_token;
+    }
+  } catch (e) {}
+  return null;
+}
+
+async function callHaSmtpApi(payload) {
+  // Metoda 1: Bezpośrednie wywołanie przez obiekt hass Home Assistant (automatycznie odświeża token)
+  const hass = getHaHass();
+  if (hass && typeof hass.callApi === "function") {
+    return await hass.callApi("POST", "przeglad_domu_pl/smtp_send", payload);
+  }
+
+  // Metoda 2: Fetch z tokenem Bearer z sesji Home Assistant
+  const token = getHaAccessToken();
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const resp = await fetch("/api/przeglad_domu_pl/smtp_send", {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload)
+  });
+
+  if (resp.status === 404) {
+    throw new Error("Brak backendu SMTP (/api/przeglad_domu_pl/smtp_send zwrócił 404). Zaktualizuj integrację do v1.2.0 w HACS i zrestartuj Home Assistant.");
+  }
+  if (resp.status === 401) {
+    throw new Error("Brak autoryzacji Home Assistant (401). Odśwież stronę Home Assistant (Ctrl+F5) i zaloguj się ponownie.");
+  }
+  const data = await resp.json().catch(() => null);
+  if (!data) throw new Error(`Nieoczekiwana odpowiedź serwera (HTTP ${resp.status}).`);
+  return data;
+}
+
+async function sendRealSmtp(verifyOnly = false) {
+  if (smtpBusy) return;
+  const s = state.smtp;
+  const nextSoon = state.inspections.map(i => ({ i, st: getInspectionStatus(i) })).sort((a,b)=>a.st.left-b.st.left)[0];
+  const subject = verifyOnly
+    ? "Test logowania SMTP (bez wysyłki)"
+    : (nextSoon
+        ? `Przypomnienie (-${s.leadDays} dni): ${nextSoon.i.name}`
+        : "Test konfiguracji SMTP – Przegląd Techniczny Domu");
+
+  const bodyText = nextSoon
+    ? `Test prawdziwej wysyłki SMTP z Home Assistant (Przegląd Techniczny Domu).\n\nNajbliższy przegląd: ${nextSoon.i.name}\nTermin: ${nextSoon.st.nextDate} (zostało ${nextSoon.st.left} dni)\nSerwisant: ${nextSoon.i.contractor || "—"}\nTelefon: ${nextSoon.i.phone || "—"}`
+    : `Test prawdziwej wysyłki SMTP z integracji Przegląd Techniczny Domu (Home Assistant).\n\nPołączenie z serwerem ${s.host}:${s.port} (${String(s.encryption).toUpperCase()}) i uwierzytelnianie działają poprawnie.`;
+
+  smtpBusy = true;
+  smtpLastResult = {
+    ok: null,
+    status: "Łączenie z serwerem SMTP...",
+    hint: `Trwa prawdziwe połączenie z ${s.host}:${s.port} (${String(s.encryption).toUpperCase()}) z backendu Home Assistant...`,
+    transcript: `[...] Nawiązywanie połączenia z ${s.host}:${s.port}...`
+  };
+  selectedLogTranscript = null;
+  renderAlerts();
+
+  try {
+    const res = await callHaSmtpApi({
+      host: s.host,
+      port: Number(s.port),
+      encryption: s.encryption,
+      username: s.username,
+      password: s.password,
+      senderName: s.senderName || "Przegląd Techniczny Domu",
+      senderEmail: s.username,
+      recipient: s.recipient,
+      subject,
+      bodyText,
+      verifyOnly,
+      allowInsecureTls: Boolean(s.allowInsecureTls)
+    });
+
+    smtpLastResult = res;
+    state.emailLogs.unshift({
+      id: uid("log"),
+      date: res.timestamp || new Date().toLocaleString("pl-PL"),
+      to: verifyOnly ? "(tylko test logowania)" : (s.recipient || "(brak)"),
+      subject,
+      ok: Boolean(res.ok),
+      status: res.status || (res.ok ? "OK" : "BŁĄD"),
+      hint: res.hint || "",
+      durationMs: res.duration_ms || 0,
+      transcript: res.transcript || ""
+    });
+    if (state.emailLogs.length > 50) state.emailLogs = state.emailLogs.slice(0, 50);
+    await saveState();
+    showToast(res.ok ? (verifyOnly ? "Logowanie SMTP udane!" : "Prawdziwy e-mail wysłany (250 OK)!") : `Błąd SMTP: ${res.status}`);
+  } catch (err) {
+    const msg = err?.message || String(err);
+    const offlineHint = window.location.protocol === "file:" || !getHaHass()
+      ? "Prawdziwa wysyłka SMTP wymaga uruchomienia panelu wewnątrz Home Assistant (wersja integracji v1.2.0 po restarcie HA)."
+      : "Sprawdź logi Home Assistant (Ustawienia -> System -> Logi) i zrestartuj Home Assistant po aktualizacji do v1.2.0.";
+    smtpLastResult = {
+      ok: false,
+      status: "Brak połączenia z backendem HA",
+      hint: offlineHint,
+      transcript: `[ERROR] ${msg}\n[INFO] ${offlineHint}`
+    };
+    state.emailLogs.unshift({
+      id: uid("log"),
+      date: new Date().toLocaleString("pl-PL"),
+      to: verifyOnly ? "(tylko test logowania)" : (s.recipient || "(brak)"),
+      subject,
+      ok: false,
+      status: "Błąd połączenia z API HA",
+      hint: msg,
+      durationMs: 0,
+      transcript: smtpLastResult.transcript
+    });
+    await saveState();
+    showToast("Błąd połączenia z backendem SMTP w Home Assistant.");
+  } finally {
+    smtpBusy = false;
+    renderAlerts();
+  }
+}
+
+function showLogTranscript(logId) {
+  const entry = state.emailLogs.find(l => l.id === logId);
+  if (!entry) return;
+  selectedLogTranscript = entry;
+  renderAlerts();
+  document.getElementById("smtpConsolePanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function downloadSmtpLog() {
+  const active = selectedLogTranscript || smtpLastResult;
+  const text = active?.transcript || "Brak logu SMTP.";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  a.download = `log_smtp_${isoOffset(0)}.txt`;
+  a.click();
+}
+
+async function clearEmailLogs() {
+  if (!confirm("Wyczyścić dziennik wysyłek i logi SMTP?")) return;
+  state.emailLogs = [];
+  smtpLastResult = null;
+  selectedLogTranscript = null;
+  await saveState();
+  renderAlerts();
+  showToast("Wyczyszczono dziennik SMTP.");
+}
+
 function renderAlerts() {
   const el = document.getElementById("tab-alerts");
   const s = state.smtp;
   const presetInfo = SMTP_PRESETS[s.provider] || SMTP_PRESETS.custom;
   const nextSoon = state.inspections.map(i => ({ i, st: getInspectionStatus(i) })).sort((a,b)=>a.st.left-b.st.left)[0];
   const mailtoHref = `mailto:${encodeURIComponent(s.recipient || "")}?subject=${encodeURIComponent("Przegląd Techniczny Domu – przypomnienie")}&body=${encodeURIComponent(nextSoon ? `Zbliża się termin: ${nextSoon.i.name}\nData: ${nextSoon.st.nextDate}\nSerwisant: ${nextSoon.i.contractor}\nTel: ${nextSoon.i.phone}` : "")}`;
+
+  // Wykryj niezgodność portu i szyfrowania (np. 465 + STARTTLS)
+  let mismatchWarn = "";
+  if (Number(s.port) === 465 && s.encryption === "starttls") {
+    mismatchWarn = `<div class="smtp-warn-box">⚠️ Wykryto niezgodność ustawień: port <b>465</b> wymaga szyfrowania <b>SSL / TLS (465)</b>, a masz wybrane STARTTLS! Zmień szyfrowanie na <b>SSL / TLS (465)</b> albo zmień port na <b>587</b>.</div>`;
+  } else if (Number(s.port) === 587 && s.encryption === "ssl") {
+    mismatchWarn = `<div class="smtp-warn-box">⚠️ Wykryto niezgodność ustawień: port <b>587</b> wymaga szyfrowania <b>STARTTLS (587)</b>, a masz wybrane SSL/TLS! Zmień szyfrowanie na <b>STARTTLS (587)</b> albo port na <b>465</b>.</div>`;
+  }
+
+  const activeLog = selectedLogTranscript || smtpLastResult;
+  let resultBanner = "";
+  if (activeLog && activeLog.ok === true) {
+    resultBanner = `<div class="smtp-ok-box">✅ ${esc(activeLog.status)}${activeLog.duration_ms ? ` (${activeLog.duration_ms} ms)` : ""}<div style="font-weight:500;margin-top:4px;">${esc(activeLog.hint || "")}</div></div>`;
+  } else if (activeLog && activeLog.ok === false) {
+    resultBanner = `<div class="smtp-warn-box">❌ ${esc(activeLog.status)}${activeLog.duration_ms ? ` (${activeLog.duration_ms} ms)` : ""}<div style="font-weight:500;margin-top:4px;">${esc(activeLog.hint || "")}</div></div>`;
+  }
 
   el.innerHTML = `
     <div class="panel">
@@ -1563,38 +1785,69 @@ function renderAlerts() {
           ${Object.keys(SMTP_PRESETS).map(k => `<button class="btn ${s.provider===k?"btn-primary":"btn-soft"} btn-sm" onclick="applySmtpPreset('${k}')">${k.toUpperCase()}</button>`).join("")}
         </div>
       </div>
-      <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">ℹ️ ${presetInfo.note}</p>
+      <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">ℹ️ ${presetInfo.note} <strong>Prawdziwa wysyłka</strong> odbywa się przez serwer Home Assistant z pełnym logowaniem sesji SMTP.</p>
+      ${mismatchWarn}
 
       <div class="form-grid">
-        <div class="field"><label>Serwer SMTP</label><input value="${esc(s.host)}" onchange="updateSmtpField('host',this.value)"></div>
+        <div class="field"><label>Serwer SMTP</label><input value="${esc(s.host)}" placeholder="np. host432051.hostido.net.pl" onchange="updateSmtpField('host',this.value)"></div>
         <div class="field"><label>Port</label><input type="number" value="${s.port}" onchange="updateSmtpField('port',this.value)"></div>
         <div class="field"><label>Szyfrowanie</label>
           <select onchange="updateSmtpField('encryption',this.value)">
-            <option value="starttls" ${s.encryption==="starttls"?"selected":""}>STARTTLS (587)</option>
             <option value="ssl" ${s.encryption==="ssl"?"selected":""}>SSL / TLS (465)</option>
-            <option value="none" ${s.encryption==="none"?"selected":""}>Brak</option>
+            <option value="starttls" ${s.encryption==="starttls"?"selected":""}>STARTTLS (587)</option>
+            <option value="none" ${s.encryption==="none"?"selected":""}>Brak (25)</option>
           </select>
         </div>
-        <div class="field"><label>Login / e-mail nadawcy</label><input value="${esc(s.username)}" placeholder="np. twoj.email@gmail.com" onchange="updateSmtpField('username',this.value)"></div>
-        <div class="field"><label>Hasło SMTP / hasło aplikacji</label><input type="password" value="${esc(s.password)}" placeholder="Hasło aplikacji" onchange="updateSmtpField('password',this.value)"></div>
-        <div class="field"><label>E-mail odbiorcy powiadomień</label><input value="${esc(s.recipient)}" placeholder="np. dom@twojadomena.pl" onchange="updateSmtpField('recipient',this.value)"></div>
+        <div class="field"><label>Login / e-mail nadawcy</label><input value="${esc(s.username)}" placeholder="np. biuro@twojadomena.pl" onchange="updateSmtpField('username',this.value)"></div>
+        <div class="field"><label>Hasło SMTP / hasło aplikacji</label><input type="password" value="${esc(s.password)}" placeholder="Hasło do skrzynki pocztowej" onchange="updateSmtpField('password',this.value)"></div>
+        <div class="field"><label>E-mail odbiorcy powiadomień</label><input value="${esc(s.recipient)}" placeholder="np. odbiorca@hotmail.com" onchange="updateSmtpField('recipient',this.value)"></div>
         <div class="field"><label>Wyprzedzenie e-mail (dni przed terminem)</label><input type="number" min="1" max="180" value="${s.leadDays}" onchange="updateSmtpField('leadDays',this.value)"></div>
         <div class="field"><label>Godzina wysyłki</label><input type="time" value="${s.sendHour}" onchange="updateSmtpField('sendHour',this.value)"></div>
       </div>
 
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.81rem;font-weight:700;margin-top:12px;color:#475569;cursor:pointer;">
+        <input type="checkbox" ${s.allowInsecureTls ? "checked" : ""} onchange="updateSmtpField('allowInsecureTls',this.checked)" style="width:auto;">
+        Ignoruj niezgodność nazwy certyfikatu SSL (użyj tylko, jeśli serwer hostingu zgłasza błąd certyfikatu)
+      </label>
+
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
-        <button class="btn btn-success" onclick="simulateSmtpSend()">🚀 Testuj wysyłkę SMTP</button>
-        <a class="btn btn-primary" href="${mailtoHref}">📨 Wyślij teraz przez program pocztowy</a>
+        <button class="btn btn-success" ${smtpBusy ? "disabled" : ""} onclick="sendRealSmtp(false)">${smtpBusy ? "⏳ Wysyłanie..." : "🚀 Wyślij prawdziwy e-mail testowy (SMTP)"}</button>
+        <button class="btn btn-warning" ${smtpBusy ? "disabled" : ""} onclick="sendRealSmtp(true)">🔐 Testuj samo logowanie SMTP</button>
+        <a class="btn btn-primary" href="${mailtoHref}">📨 Wyślij przez program pocztowy</a>
       </div>
     </div>
 
+    <div class="panel" id="smtpConsolePanel">
+      <div class="panel-header">
+        <h3 class="panel-title">🔍 Pełny log połączenia i logowania SMTP ${selectedLogTranscript ? `<span class="pill pill-info">Podgląd z ${esc(selectedLogTranscript.date)}</span>` : ""}</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${activeLog?.transcript ? `<button class="btn btn-soft btn-sm" onclick="copyText(document.getElementById('smtpConsolePre').textContent,'Skopiowano pełny log SMTP!')">📋 Kopiuj log</button>` : ""}
+          ${activeLog?.transcript ? `<button class="btn btn-soft btn-sm" onclick="downloadSmtpLog()">⬇ Pobierz .txt</button>` : ""}
+        </div>
+      </div>
+      ${resultBanner}
+      <pre class="smtp-console" id="smtpConsolePre">${esc(activeLog?.transcript || "Kliknij „Wyślij prawdziwy e-mail testowy (SMTP)” lub „Testuj samo logowanie SMTP”, aby zobaczyć pełną komunikację z serwerem (DNS, TCP, TLS, EHLO, AUTH, MAIL FROM, RCPT TO, DATA, odpowiedź 250 OK lub dokładny kod błędu).\nHasło jest automatycznie maskowane w logu (***).")}</pre>
+    </div>
+
     <div class="panel">
-      <h3 class="panel-title" style="margin-bottom:10px;">📜 Dziennik wysyłek e-mail</h3>
+      <div class="panel-header">
+        <h3 class="panel-title">📜 Dziennik wysyłek e-mail</h3>
+        ${state.emailLogs.length ? `<button class="btn btn-soft btn-sm" onclick="clearEmailLogs()">🗑 Wyczyść dziennik</button>` : ""}
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Data</th><th>Odbiorca</th><th>Temat</th><th>Status</th></tr></thead>
+          <thead><tr><th>Data</th><th>Odbiorca</th><th>Temat</th><th>Status</th><th>Log SMTP</th></tr></thead>
           <tbody>
-            ${state.emailLogs.length ? state.emailLogs.map(l => `<tr><td>${esc(l.date)}</td><td>${esc(l.to)}</td><td>${esc(l.subject)}</td><td><span class="pill pill-ok">${esc(l.status)}</span></td></tr>`).join("") : `<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--muted);">Brak wysłanych wiadomości w dzienniku.</td></tr>`}
+            ${state.emailLogs.length ? state.emailLogs.map(l => {
+              const isOk = l.ok !== false;
+              return `<tr>
+                <td>${esc(l.date)}</td>
+                <td>${esc(l.to)}</td>
+                <td>${esc(l.subject)}</td>
+                <td><span class="pill ${isOk ? "pill-ok" : "pill-danger"}">${isOk ? "✔" : "✖"} ${esc(l.status)}</span></td>
+                <td>${l.transcript ? `<button class="btn btn-soft btn-sm" onclick="showLogTranscript('${l.id}')">🔍 Pokaż log</button>` : "—"}</td>
+              </tr>`;
+            }).join("") : `<tr><td colspan="5" style="text-align:center;padding:18px;color:var(--muted);">Brak wysłanych wiadomości w dzienniku.</td></tr>`}
           </tbody>
         </table>
       </div>
