@@ -46,7 +46,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         sidebar_title=PANEL_TITLE,
         sidebar_icon=PANEL_ICON,
         frontend_url_path=PANEL_URL,
-        config={"url": f"{STATIC_URL_PATH}/index.html?v=1.3.0"},
+        config={"url": f"{STATIC_URL_PATH}/index.html?v=1.4.0"},
         require_admin=False,
     )
     domain_data["panel_registered"] = True
