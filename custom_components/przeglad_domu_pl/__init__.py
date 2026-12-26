@@ -16,6 +16,7 @@ from .const import (
     PLATFORMS,
     STATIC_URL_PATH,
 )
+from .cepik_api import async_register_cepik_views
 from .smtp_api import async_register_smtp_views
 
 
@@ -45,7 +46,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         sidebar_title=PANEL_TITLE,
         sidebar_icon=PANEL_ICON,
         frontend_url_path=PANEL_URL,
-        config={"url": f"{STATIC_URL_PATH}/index.html?v=1.2.0"},
+        config={"url": f"{STATIC_URL_PATH}/index.html?v=1.3.0"},
         require_admin=False,
     )
     domain_data["panel_registered"] = True
@@ -57,6 +58,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     domain_data.setdefault("entries", set()).add(entry.entry_id)
 
     async_register_smtp_views(hass)
+    async_register_cepik_views(hass)
     await _async_register_panel(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))

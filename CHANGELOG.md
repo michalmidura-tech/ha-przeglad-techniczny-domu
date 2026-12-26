@@ -1,5 +1,12 @@
 # Historia zmian (Changelog)
 
+## v1.3.0 (2026-12)
+- Dodano zakładkę **Pojazdy** z kartami graficznymi, polską tablicą rejestracyjną, podwójnymi miernikami kołowymi dla **badań technicznych (SKP)** oraz **ubezpieczeń OC/AC/NNW/Assistance**.
+- Dodano moduł **CEPiK** (`cepik_api.py` + API `/api/przeglad_domu_pl/cepik_lookup` i `/api/przeglad_domu_pl/cepik_parse_report`): dekodowanie polskich tablic i numeru VIN (offline + vPIC), zapytania do publicznego API `api.cepik.gov.pl` oraz automatyczny importer raportów PDF/TXT pobranych z `historiapojazdu.gov.pl` (odczyt dat BT, OC, przebiegu, silnika, paliwa i roku).
+- Dodano pełną **książkę serwisową i historię napraw pojazdów** (naprawy, serwis olejowy, SKP, polisy OC/AC, opony) ze ścisłą bramką zatwierdzania kosztów (wymagana ostateczna cena > 0 zł + wgrany plik faktury/polisy/zaświadczenia w IndexedDB) oraz automatyczną aktualizacją przebiegu i dat ważności BT/OC.
+- Zintegrowano pojazdy z całym systemem: osią terminów na **Dashboardzie**, wykresem **Wydatków** (przełącznik Wszystkie / Dom / Pojazdy), **Kalendarzem** (Google / Apple `.ics` / Outlook z alarmem -40 dni), **Kontaktami** (specjalizacje Mechanik / Warsztat oraz Ubezpieczyciel / Agent OC) oraz testami **SMTP**.
+- Dodano dwa szablony pojazdów w kreatorze encji Home Assistant (`const.py`): badanie techniczne SKP oraz ubezpieczenie OC/AC.
+
 ## v1.2.0 (2026-12)
 - Dodano prawdziwy backend wysyłki e-mail SMTP w Home Assistant (`smtp_api.py` + punkty API `/api/przeglad_domu_pl/smtp_send` i `/api/przeglad_domu_pl/smtp_logs`).
 - Dodano **pełne logowanie sesji SMTP** krok po kroku (DNS, TCP, TLS/certyfikat, `EHLO`, `AUTH` z automatycznym maskowaniem hasła, `MAIL FROM`, `RCPT TO`, `DATA`, odpowiedź `250 OK` lub dokładny kod błędu i podpowiedź po polsku).

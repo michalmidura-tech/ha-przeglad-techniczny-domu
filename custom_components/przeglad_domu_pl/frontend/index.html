@@ -302,6 +302,52 @@
       border-top: 1px solid #f1f5f9; background: #fafbff;
     }
 
+        /* VEHICLES & POLISH PLATE */
+    .vehicles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 18px; }
+    .veh-card {
+      border-radius: 22px; overflow: hidden; background: #fff;
+      box-shadow: var(--shadow); border: 1.5px solid rgba(226,232,240,0.92);
+      display: flex; flex-direction: column;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .veh-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .veh-banner {
+      padding: 15px 16px; color: #fff; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .pl-plate {
+      display: inline-flex; align-items: stretch; border-radius: 7px; overflow: hidden;
+      border: 2px solid #0f172a; background: #ffffff; color: #0f172a;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.18); flex-shrink: 0;
+    }
+    .pl-plate-eu {
+      background: #1d4ed8; color: #fff; font-size: 0.62rem; font-weight: 900;
+      padding: 3px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+    }
+    .pl-plate-num {
+      padding: 4px 10px; font-weight: 900; font-size: 0.94rem; letter-spacing: 0.08em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .veh-gauges {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    @media (max-width: 520px) { .veh-gauges { grid-template-columns: 1fr; } }
+    .veh-gauge-box {
+      background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 15px;
+      padding: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .veh-gauge-box:hover { border-color: #a5b4fc; background: #f5f3ff; }
+    .cepik-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 55%, #f0fdf4 100%);
+      border: 2px solid #93c5fd; border-radius: 16px; padding: 14px; margin-bottom: 14px;
+    }
+    .cand-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
+      border-radius: 10px; background: #fff; border: 1.5px solid #818cf8;
+      font-size: 0.77rem; font-weight: 700; cursor: pointer; margin: 4px 6px 4px 0;
+    }
+    .cand-chip:hover { background: #eef2ff; }
+
     /* CONTACTS CARDS */
     .contacts-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(315px, 1fr)); gap: 16px;
@@ -448,10 +494,11 @@
       <div class="brand-icon" id="brandLogo"></div>
       <div>
         <h1>Przegląd Techniczny Domu</h1>
-        <p>Interaktywna mapa domu • Archiwum protokołów • Wydatki • Kalendarz • Baza serwisantów • Alerty 40 dni</p>
+        <p>Mapa domu • Pojazdy (CEPiK, naprawy, BT i OC) • Archiwum protokołów • Wydatki • Kalendarz • Alerty 40 dni</p>
       </div>
     </div>
     <div class="top-actions">
+      <button class="btn btn-glass" onclick="openVehicleModal()">+ Dodaj pojazd (CEPiK)</button>
       <button class="btn btn-glass" onclick="openContactModal()">+ Dodaj serwisanta</button>
       <button class="btn btn-white" onclick="openWizard()">+ Wybierz / Dodaj przegląd (Prawo PL)</button>
     </div>
@@ -460,6 +507,7 @@
   <nav class="nav-tabs" id="navTabs"></nav>
 
   <main id="tab-dashboard"></main>
+  <main id="tab-vehicles" class="hidden"></main>
   <main id="tab-history" class="hidden"></main>
   <main id="tab-expenses" class="hidden"></main>
   <main id="tab-calendar" class="hidden"></main>
@@ -467,13 +515,15 @@
   <main id="tab-alerts" class="hidden"></main>
 
   <footer class="footer-note">
-    <strong>Przegląd Techniczny Domu</strong> (v1.2.0) • Autor: Michał Midura • Wszystkie protokoły, koszty, kontakty serwisantów i ustawienia przechowywane są wyłącznie lokalnie w bazie IndexedDB przeglądarki / Home Assistant.
+    <strong>Przegląd Techniczny Domu</strong> (v1.3.0) • Autor: Michał Midura • Wszystkie protokoły, koszty, kontakty serwisantów i ustawienia przechowywane są wyłącznie lokalnie w bazie IndexedDB przeglądarki / Home Assistant.
   </footer>
 </div>
 
 <div class="modal-backdrop" id="detailModal"><div class="modal" id="detailModalContent"></div></div>
 <div class="modal-backdrop" id="wizardModal"><div class="modal" id="wizardModalContent"></div></div>
 <div class="modal-backdrop" id="contactModal"><div class="modal" id="contactModalContent"></div></div>
+<div class="modal-backdrop" id="vehicleModal"><div class="modal" id="vehicleModalContent"></div></div>
+<div class="modal-backdrop" id="vehicleHistoryModal"><div class="modal" id="vehicleHistoryModalContent"></div></div>
 <div class="modal-backdrop" id="previewModal"><div class="modal" id="previewModalContent"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -494,6 +544,10 @@ const SVGS = {
   tabExp: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="4" y="12" width="4" height="8" rx="1.5" fill="#10B981"/><rect x="10" y="7" width="4" height="13" rx="1.5" fill="#6366F1"/><rect x="16" y="4" width="4" height="16" rx="1.5" fill="#F59E0B"/></svg>`,
   tabCal: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="3" fill="#F43F5E"/><rect x="3" y="10" width="18" height="11" rx="2" fill="#FFE4E6"/><circle cx="9" cy="15" r="1.7" fill="#E11D48"/><circle cx="15" cy="15" r="1.7" fill="#6366F1"/></svg>`,
   tabContacts: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="4" fill="#10B981"/><path d="M3 19C3 15.8 5.7 13.5 9 13.5C12.3 13.5 15 15.8 15 19" fill="#34D399"/><circle cx="17" cy="9" r="3" fill="#6366F1"/><path d="M15.5 14.5C18.2 14.5 21 16 21 19" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  tabVehicles: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M5 13L7 7.5C7.4 6.5 8.3 6 9.3 6H14.7C15.7 6 16.6 6.5 17 7.5L19 13" fill="#3B82F6"/><rect x="3" y="12" width="18" height="6" rx="2.5" fill="#2563EB"/><circle cx="7.5" cy="18" r="2.2" fill="#0F172A" stroke="#fff" stroke-width="1"/><circle cx="16.5" cy="18" r="2.2" fill="#0F172A" stroke="#fff" stroke-width="1"/><rect x="6.5" y="14" width="3" height="1.5" rx="0.7" fill="#FDE047"/><rect x="14.5" y="14" width="3" height="1.5" rx="0.7" fill="#FDE047"/></svg>`,
+  car: `<svg width="32" height="32" viewBox="0 0 48 48" fill="none"><path d="M9 24L13.5 13.5C14.3 11.7 16 10.5 18 10.5H30C32 10.5 33.7 11.7 34.5 13.5L39 24" fill="#60A5FA"/><rect x="6" y="22" width="36" height="12" rx="5" fill="#2563EB"/><path d="M14.5 21L17 14H31L33.5 21H14.5Z" fill="#DBEAFE"/><circle cx="14.5" cy="34" r="5" fill="#1E293B" stroke="#fff" stroke-width="2"/><circle cx="33.5" cy="34" r="5" fill="#1E293B" stroke="#fff" stroke-width="2"/><rect x="9" y="25.5" width="5" height="3" rx="1.5" fill="#FDE047"/><rect x="34" y="25.5" width="5" height="3" rx="1.5" fill="#FDE047"/></svg>`,
+  moto: `<svg width="32" height="32" viewBox="0 0 48 48" fill="none"><circle cx="12" cy="32" r="7" fill="#1E293B" stroke="#F97316" stroke-width="3"/><circle cx="36" cy="32" r="7" fill="#1E293B" stroke="#F97316" stroke-width="3"/><path d="M12 32L21 20H30L36 32M25 20L29 13H34" stroke="#EA580C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  van: `<svg width="32" height="32" viewBox="0 0 48 48" fill="none"><rect x="6" y="13" width="24" height="20" rx="4" fill="#0D9488"/><path d="M30 18H38L42 25V33H30V18Z" fill="#14B8A6"/><rect x="32" y="20" width="6" height="5" rx="1.5" fill="#CCFBF1"/><circle cx="15" cy="34" r="4.5" fill="#1E293B" stroke="#fff" stroke-width="2"/><circle cx="35" cy="34" r="4.5" fill="#1E293B" stroke="#fff" stroke-width="2"/></svg>`,
   tabMail: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" fill="#8B5CF6"/><path d="M4 7L12 13L20 7" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
 
@@ -525,6 +579,8 @@ const SPECIALIZATIONS = [
   "Ochrona środowiska",
   "HVAC / Pompy ciepła",
   "Fotowoltaika",
+  "Mechanik / Warsztat",
+  "Ubezpieczyciel / Agent OC",
   "Inny serwis"
 ];
 
@@ -537,6 +593,8 @@ const SPEC_COLORS = {
   "Ochrona środowiska": "linear-gradient(135deg,#0284c7,#22c55e)",
   "HVAC / Pompy ciepła": "linear-gradient(135deg,#059669,#38bdf8)",
   "Fotowoltaika": "linear-gradient(135deg,#ca8a04,#3b82f6)",
+  "Mechanik / Warsztat": "linear-gradient(135deg,#2563eb,#4f46e5)",
+  "Ubezpieczyciel / Agent OC": "linear-gradient(135deg,#059669,#14b8a6)",
   "Inny serwis": "linear-gradient(135deg,#db2777,#6366f1)"
 };
 
@@ -674,6 +732,8 @@ function createEmptyState() {
   return {
     inspections: [],
     history: [],
+    vehicles: [],
+    vehicleHistory: [],
     contacts: [],
     smtp: {
       provider: "gmail",
@@ -700,6 +760,12 @@ let calMonth = new Date().getMonth();
 let wizardSelectedKey = "kominiarski";
 let editingInspectionId = null;
 let editingContactId = null;
+let editingVehicleId = null;
+let expenseScope = "all"; // all | home | vehicles
+let vehHistFilterCat = "all";
+let cepikBusy = false;
+let cepikLastLog = "";
+let cepikCandidates = [];
 let histFilterInsp = "all", histFilterYear = "all", histSearch = "";
 let contactFilterSpec = "all", contactSearch = "";
 let pendingUploadFiles = [];
@@ -743,9 +809,16 @@ function getComplianceBadge(catalogKey, intervalMonths) {
 
 // ===================== NAWIGACJA =====================
 function renderNav() {
-  const pendingCount = state.history.filter(h => !h.approved).length;
+  const pendingHome = state.history.filter(h => !h.approved).length;
+  const pendingVeh = (state.vehicleHistory || []).filter(h => !h.approved).length;
+  const vehAlertCount = (state.vehicles || []).reduce((acc, v) => {
+    const bt = getVehicleDueStatus(v.btExpiry, v.warningDays);
+    const oc = getVehicleDueStatus(v.ocExpiry, v.warningDays);
+    return acc + (bt.level !== "ok" ? 1 : 0) + (oc.level !== "ok" ? 1 : 0);
+  }, 0) + pendingVeh;
   const tabs = [
-    { id: "dashboard", label: "Dashboard", icon: SVGS.tabDash, badge: pendingCount },
+    { id: "dashboard", label: "Dashboard", icon: SVGS.tabDash, badge: pendingHome },
+    { id: "vehicles", label: `Pojazdy (${(state.vehicles || []).length})`, icon: SVGS.tabVehicles, badge: vehAlertCount },
     { id: "history", label: "Historia i Archiwum", icon: SVGS.tabHist },
     { id: "expenses", label: "Wydatki", icon: SVGS.tabExp },
     { id: "calendar", label: "Kalendarz", icon: SVGS.tabCal },
@@ -761,7 +834,7 @@ function renderNav() {
 }
 function switchTab(id) {
   activeTab = id;
-  ["dashboard","history","expenses","calendar","contacts","alerts"].forEach(t => {
+  ["dashboard","vehicles","history","expenses","calendar","contacts","alerts"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("hidden", t !== id);
   });
   renderAll();
@@ -886,20 +959,40 @@ function renderDashboard() {
     `;
   }
 
-  const timelineHtml = rows.length > 0 ? `
+  const combinedTimeline = [
+    ...rows.map(({ insp, st }) => ({
+      nextDate: st.nextDate, left: st.left, level: st.level,
+      title: insp.name, sub: `Dom • co ${insp.intervalMonths} mies.`,
+      onClick: `openDetail('${insp.id}')`
+    })),
+    ...(state.vehicles || []).flatMap(v => {
+      const items = [];
+      if (v.btExpiry) {
+        const bt = getVehicleDueStatus(v.btExpiry, v.warningDays);
+        items.push({ nextDate: v.btExpiry, left: bt.left, level: bt.level, title: `🚗 BT (SKP): ${v.brand} ${v.model} (${v.plate})`, sub: "Badanie techniczne pojazdu", onClick: `switchTab('vehicles');openVehicleHistory('${v.id}')` });
+      }
+      if (v.ocExpiry) {
+        const oc = getVehicleDueStatus(v.ocExpiry, v.warningDays);
+        items.push({ nextDate: v.ocExpiry, left: oc.left, level: oc.level, title: `🛡️ Polisa ${v.insuranceScope || "OC"}: ${v.brand} ${v.model} (${v.plate})`, sub: v.insurer || "Ubezpieczenie pojazdu", onClick: `switchTab('vehicles');openVehicleHistory('${v.id}')` });
+      }
+      return items;
+    })
+  ].sort((a, b) => a.left - b.left);
+
+  const timelineHtml = combinedTimeline.length > 0 ? `
     <div class="panel">
       <div class="panel-header" style="margin-bottom:10px;">
-        <h2 class="panel-title">🗓️ Oś najbliższych terminów</h2>
+        <h2 class="panel-title">🗓️ Oś najbliższych terminów (Dom i Pojazdy)</h2>
         <span class="pill pill-info">Posortowane od najpilniejszych</span>
       </div>
       <div class="timeline-strip">
-        ${rows.slice(0, 8).map(({ insp, st, cat }) => {
-          const borderCol = st.level === "danger" ? "#ef4444" : st.level === "warn" ? "#f59e0b" : "#10b981";
+        ${combinedTimeline.slice(0, 10).map(item => {
+          const borderCol = item.level === "danger" ? "#ef4444" : item.level === "warn" ? "#f59e0b" : "#10b981";
           return `
-            <div class="tl-node" style="border-top:4px solid ${borderCol};" onclick="openDetail('${insp.id}')">
-              <div style="font-size:0.73rem;font-weight:800;color:${borderCol};">${st.nextDate} • ${st.left} dni</div>
-              <div style="font-weight:800;font-size:0.86rem;margin-top:4px;line-height:1.25;">${esc(insp.name)}</div>
-              <div style="font-size:0.74rem;color:var(--muted);margin-top:4px;">Co ${insp.intervalMonths} mies.</div>
+            <div class="tl-node" style="border-top:4px solid ${borderCol};" onclick="${item.onClick}">
+              <div style="font-size:0.73rem;font-weight:800;color:${borderCol};">${item.nextDate} • ${item.left} dni</div>
+              <div style="font-weight:800;font-size:0.86rem;margin-top:4px;line-height:1.25;">${esc(item.title)}</div>
+              <div style="font-size:0.74rem;color:var(--muted);margin-top:4px;">${esc(item.sub)}</div>
             </div>
           `;
         }).join("")}
@@ -1095,6 +1188,733 @@ function renderDashboard() {
   `;
 }
 
+// ===================== MODUŁ POJAZDY: CEPIK, HISTORIA NAPRAW, BT I UBEZPIECZENIE OC/AC =====================
+const VEHICLE_TYPES = [
+  { id: "osobowy", label: "Samochód osobowy", icon: "car", grad: "linear-gradient(135deg,#2563eb,#4f46e5)" },
+  { id: "suv", label: "SUV / Terenowy", icon: "car", grad: "linear-gradient(135deg,#0d9488,#2563eb)" },
+  { id: "dostawczy", label: "Dostawczy / Bus", icon: "van", grad: "linear-gradient(135deg,#0891b2,#059669)" },
+  { id: "motocykl", label: "Motocykl / Skuter", icon: "moto", grad: "linear-gradient(135deg,#ea580c,#dc2626)" },
+  { id: "przyczepa", label: "Przyczepa / Kamper", icon: "van", grad: "linear-gradient(135deg,#7c3aed,#ec4899)" },
+  { id: "ciagnik", label: "Ciągnik / Maszyna", icon: "van", grad: "linear-gradient(135deg,#15803d,#ca8a04)" }
+];
+
+const VEHICLE_RECORD_CATS = [
+  { id: "naprawa", label: "🔧 Naprawa / usterka", pill: "pill-danger" },
+  { id: "serwis", label: "🛢️ Serwis olejowy / filtry / eksploatacja", pill: "pill-info" },
+  { id: "bt", label: "✅ Badanie techniczne (SKP)", pill: "pill-ok" },
+  { id: "oc", label: "🛡️ Ubezpieczenie OC / AC / NNW", pill: "pill-ok" },
+  { id: "opony", label: "🛞 Opony / wulkanizacja", pill: "pill-warn" },
+  { id: "inne", label: "📝 Inne (myjnia, tuning, części)", pill: "pill-info" }
+];
+
+const CLIENT_WMI = {
+  WVW:"Volkswagen", WV1:"Volkswagen", WV2:"Volkswagen", WVG:"Volkswagen", WAU:"Audi", WBA:"BMW", WBS:"BMW",
+  WDB:"Mercedes-Benz", WDD:"Mercedes-Benz", W1K:"Mercedes-Benz", W1N:"Mercedes-Benz", W0L:"Opel", W0V:"Opel",
+  WF0:"Ford", TMB:"Škoda", VSS:"SEAT", VF1:"Renault", VF3:"Peugeot", VF7:"Citroën", UU1:"Dacia",
+  ZFA:"Fiat", YV1:"Volvo", SB1:"Toyota", JTD:"Toyota", NMT:"Toyota", JHM:"Honda", JMZ:"Mazda",
+  JN1:"Nissan", KMH:"Hyundai", TMA:"Hyundai", KNA:"Kia", U5Y:"Kia", "5YJ":"Tesla", XP7:"Tesla"
+};
+const CLIENT_VIN_YEAR = {
+  A:2010,B:2011,C:2012,D:2013,E:2014,F:2015,G:2016,H:2017,J:2018,K:2019,L:2020,M:2021,N:2022,P:2023,R:2024,S:2025,T:2026,
+  Y:2000,1:2001,2:2002,3:2003,4:2004,5:2005,6:2006,7:2007,8:2008,9:2009
+};
+const CLIENT_PLATE_VOIV = {
+  B:"podlaskie",C:"kujawsko-pomorskie",D:"dolnośląskie",E:"łódzkie",F:"lubuskie",G:"pomorskie",
+  K:"małopolskie",L:"lubelskie",N:"warmińsko-mazurskie",O:"opolskie",P:"wielkopolskie",
+  R:"podkarpackie",S:"śląskie",T:"świętokrzyskie",W:"mazowieckie",Z:"zachodniopomorskie"
+};
+
+function getVehicleTypeMeta(id) {
+  return VEHICLE_TYPES.find(t => t.id === id) || VEHICLE_TYPES[0];
+}
+function getVehicleDueStatus(expiryIso, warningDays) {
+  if (!expiryIso) return { left: null, level: "none", label: "Nie ustawiono", pct: 0 };
+  const left = daysUntil(expiryIso);
+  const warn = Number(warningDays || state.smtp.leadDays || 40);
+  const pct = Math.max(0, Math.min(100, Math.round((left / 365) * 100)));
+  if (left < 0) return { left, level: "danger", label: "Po terminie!", pct: 0 };
+  if (left <= warn) return { left, level: "warn", label: "Zbliża się", pct };
+  return { left, level: "ok", label: "Aktualne", pct };
+}
+function getVehicleRecords(vehId) {
+  return (state.vehicleHistory || []).filter(r => r.vehicleId === vehId).sort((a,b) => (b.date || "").localeCompare(a.date || ""));
+}
+
+async function callHaApi(endpoint, payload) {
+  const hass = getHaHass();
+  if (hass && typeof hass.callApi === "function") {
+    return await hass.callApi("POST", endpoint, payload);
+  }
+  const token = getHaAccessToken();
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  const resp = await fetch(`/api/${endpoint}`, { method: "POST", headers, body: JSON.stringify(payload) });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  return await resp.json();
+}
+
+function renderVehicles() {
+  const el = document.getElementById("tab-vehicles");
+  const vehicles = state.vehicles || [];
+  const vHist = state.vehicleHistory || [];
+  const vApproved = vHist.filter(h => h.approved);
+  const vPending = vHist.filter(h => !h.approved);
+  const vTotalCost = vApproved.reduce((s, h) => s + Number(h.price || 0), 0);
+
+  // Najbliższy termin BT lub OC
+  const allDue = vehicles.flatMap(v => {
+    const out = [];
+    if (v.btExpiry) out.push({ label: `BT ${v.plate}`, date: v.btExpiry, left: daysUntil(v.btExpiry) });
+    if (v.ocExpiry) out.push({ label: `OC ${v.plate}`, date: v.ocExpiry, left: daysUntil(v.ocExpiry) });
+    return out;
+  }).sort((a,b) => a.left - b.left);
+  const nearest = allDue[0] || null;
+
+  let pendingBanner = "";
+  if (vPending.length > 0) {
+    const first = vPending[0];
+    const veh = vehicles.find(v => v.id === first.vehicleId);
+    pendingBanner = `
+      <div class="alert-banner">
+        <div>
+          <strong style="color:#92400e;">🔒 ${vPending.length} wpis(y) pojazdu oczekuje na zatwierdzenie kosztu!</strong>
+          <div style="font-size:0.84rem;color:#78350f;margin-top:3px;">
+            Dodaj ostateczną cenę &gt; 0 zł oraz załącz fakturę / polisę / protokół SKP ${veh ? `(${esc(veh.brand)} ${esc(veh.model)} ${esc(veh.plate)})` : ""}.
+          </div>
+        </div>
+        <button class="btn btn-warning" onclick="openVehicleHistory('${first.vehicleId}','${first.id}')">🔓 Zatwierdź teraz</button>
+      </div>
+    `;
+  }
+
+  el.innerHTML = `
+    ${pendingBanner}
+    <div class="kpi-grid">
+      <div class="kpi-card" style="background:linear-gradient(135deg,#dbeafe,#e0e7ff);">
+        <div class="kpi-ico">${SVGS.car}</div>
+        <div><div class="kpi-label">Twoje pojazdy</div><div class="kpi-val">${vehicles.length}</div><div class="kpi-sub">Zintegrowane z CEPiK</div></div>
+      </div>
+      <div class="kpi-card" style="background:linear-gradient(135deg,#fef3c7,#ffedd5);">
+        <div class="kpi-ico">${SVGS.tabCal}</div>
+        <div><div class="kpi-label">Najbliższy termin BT/OC</div><div class="kpi-val">${nearest ? nearest.left + " dni" : "—"}</div><div class="kpi-sub">${nearest ? esc(nearest.label) + " (" + nearest.date + ")" : "Dodaj daty BT i OC"}</div></div>
+      </div>
+      <div class="kpi-card" style="background:linear-gradient(135deg,#dcfce7,#a7f3d0);">
+        <div class="kpi-ico">${SVGS.tabExp}</div>
+        <div><div class="kpi-label">Wydatki na pojazdy</div><div class="kpi-val">${fmtPLN(vTotalCost)}</div><div class="kpi-sub">Zatwierdzone (z fakturą/polisą)</div></div>
+      </div>
+      <div class="kpi-card" style="background:linear-gradient(135deg,#f3e8ff,#fce7f3);">
+        <div class="kpi-ico">${SVGS.tabHist}</div>
+        <div><div class="kpi-label">Wpisy w historii napraw</div><div class="kpi-val">${vHist.length}</div><div class="kpi-sub">Oczekuje zatwierdzenia: ${vPending.length}</div></div>
+      </div>
+    </div>
+
+    <div class="panel-header" style="margin-bottom:14px;">
+      <h2 class="panel-title">🚗 Garaż i monitoring przeglądów (SKP) oraz ubezpieczeń (OC/AC)</h2>
+      <button class="btn btn-primary" onclick="openVehicleModal()">+ Dodaj pojazd (pobierz z CEPiK)</button>
+    </div>
+
+    ${vehicles.length === 0 ? `
+      <div class="panel" style="text-align:center;padding:34px 20px;background:linear-gradient(135deg,#ffffff 0%,#eff6ff 55%,#ecfdf5 100%);">
+        <div style="margin-bottom:10px;">${SVGS.car}</div>
+        <h3 style="margin:0 0 8px;font-size:1.18rem;font-weight:900;">Dodaj pierwszy pojazd do monitoringu</h3>
+        <p style="margin:0 0 18px;color:var(--muted);font-size:0.9rem;max-width:560px;margin-left:auto;margin-right:auto;">
+          Wpisz numer rejestracyjny, VIN i datę pierwszej rejestracji, aby pobrać dane techniczne z <b>CEPiK / dekodera VIN</b> lub zaimportować oficjalny raport z <b>historiapojazdu.gov.pl</b>, prowadzić pełną historię napraw i pilnować terminów BT oraz OC/AC.
+        </p>
+        <button class="btn btn-primary" onclick="openVehicleModal()">🚗 + Dodaj pojazd (CEPiK)</button>
+      </div>
+    ` : `
+      <div class="vehicles-grid">
+        ${vehicles.map(v => {
+          const tmeta = getVehicleTypeMeta(v.vehicleType);
+          const bt = getVehicleDueStatus(v.btExpiry, v.warningDays);
+          const oc = getVehicleDueStatus(v.ocExpiry, v.warningDays);
+          const recs = getVehicleRecords(v.id);
+          const spent = recs.filter(r => r.approved).reduce((s, r) => s + Number(r.price || 0), 0);
+          const pendingCnt = recs.filter(r => !r.approved).length;
+
+          const miniGauge = (st, title, sub, clickAction) => {
+            const col = st.level === "danger" ? "#ef4444" : st.level === "warn" ? "#f59e0b" : st.level === "ok" ? "#10b981" : "#94a3b8";
+            const rG = 21, cG = 2 * Math.PI * rG, dG = (st.pct / 100) * cG;
+            return `
+              <div class="veh-gauge-box" onclick="${clickAction}">
+                <svg width="52" height="52" viewBox="0 0 52 52" style="flex-shrink:0;">
+                  <circle cx="26" cy="26" r="${rG}" fill="none" stroke="#e2e8f0" stroke-width="5.5"/>
+                  <circle cx="26" cy="26" r="${rG}" fill="none" stroke="${col}" stroke-width="5.5" stroke-linecap="round"
+                    stroke-dasharray="${dG} ${cG - dG}" transform="rotate(-90 26 26)"/>
+                  <text x="26" y="25" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0f172a">${st.left !== null ? st.left : "—"}</text>
+                  <text x="26" y="35" text-anchor="middle" font-size="7" font-weight="700" fill="#64748b">dni</text>
+                </svg>
+                <div style="min-width:0;">
+                  <div style="font-weight:900;font-size:0.8rem;">${title}</div>
+                  <div style="font-size:0.75rem;font-weight:800;color:${col};">${st.label}</div>
+                  <div style="font-size:0.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(sub)}</div>
+                </div>
+              </div>
+            `;
+          };
+
+          return `
+          <div class="veh-card">
+            <div class="veh-banner" style="background:${tmeta.grad};">
+              <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+                <div class="insp-banner-ico">${SVGS[tmeta.icon] || SVGS.car}</div>
+                <div style="min-width:0;">
+                  <div style="font-weight:900;font-size:1.05rem;line-height:1.2;">${esc(v.brand || "Pojazd")} ${esc(v.model || "")}</div>
+                  <div style="font-size:0.75rem;opacity:0.92;margin-top:2px;">
+                    ${v.year ? v.year + " r." : ""} ${v.fuel ? "• " + esc(v.fuel) : ""} ${v.engineCc ? "• " + v.engineCc + " cm³" : ""} ${v.powerKw ? "• " + v.powerKw + " kW" : ""}
+                  </div>
+                </div>
+              </div>
+              <div class="pl-plate" title="Kliknij, aby skopiować nr rejestracyjny" style="cursor:pointer" onclick="copyText('${esc(v.plate)}','Skopiowano nr rejestracyjny!')">
+                <div class="pl-plate-eu"><span>★</span><span>PL</span></div>
+                <div class="pl-plate-num">${esc(v.plate || "BRAK")}</div>
+              </div>
+            </div>
+
+            <div class="insp-body">
+              <div class="pill-row">
+                ${v.mileageKm ? `<span class="pill pill-info">🛣️ ${Number(v.mileageKm).toLocaleString("pl-PL")} km</span>` : ""}
+                <span class="pill pill-ok">💰 ${fmtPLN(spent)}</span>
+                ${pendingCnt ? `<span class="pill pill-pending" style="cursor:pointer" onclick="openVehicleHistory('${v.id}')">🔒 ${pendingCnt} do zatwierdzenia</span>` : ""}
+                ${v.voivodeship ? `<span class="pill pill-soft" style="background:#f1f5f9;color:#475569;">📍 woj. ${esc(v.voivodeship)}</span>` : ""}
+              </div>
+
+              <div class="veh-gauges">
+                ${miniGauge(bt, "🔧 Badanie SKP", v.btExpiry || "Brak daty BT", `openVehicleHistory('${v.id}', null, 'bt')`)}
+                ${miniGauge(oc, `🛡️ ${v.insuranceScope || "Polisa OC"}`, v.ocExpiry || "Brak daty OC", `openVehicleHistory('${v.id}', null, 'oc')`)}
+              </div>
+
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:13px;padding:9px 11px;font-size:0.77rem;display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <div><span style="color:var(--muted);display:block;font-size:0.69rem;">VIN</span>
+                  <strong style="cursor:pointer;" title="Kliknij, aby skopiować VIN" onclick="copyText('${esc(v.vin)}','Skopiowano numer VIN!')">${esc(v.vin || "—")} 📋</strong>
+                </div>
+                <div><span style="color:var(--muted);display:block;font-size:0.69rem;">1. rejestracja</span><strong>${esc(v.firstRegDate || "—")}</strong></div>
+                <div><span style="color:var(--muted);display:block;font-size:0.69rem;">Ubezpieczyciel / Polisa</span><strong>${esc(v.insurer || "—")}${v.policyNumber ? " (" + esc(v.policyNumber) + ")" : ""}</strong></div>
+                <div><span style="color:var(--muted);display:block;font-size:0.69rem;">Warsztat / Mechanik</span><strong>${esc(v.mechanicName || "Nie przypisano")}</strong></div>
+              </div>
+            </div>
+
+            <div class="insp-footer">
+              <button class="btn btn-primary btn-sm" onclick="openVehicleHistory('${v.id}')">🔧 Historia napraw (${recs.length})</button>
+              <button class="btn btn-soft btn-sm" onclick="openVehicleModal('${v.id}')">🔍 CEPiK / Edytuj</button>
+              <button class="btn btn-soft btn-sm" onclick="exportICS('${v.id}')">📅 .ics</button>
+              ${v.mechanicPhone ? `<a class="btn btn-success btn-sm" href="tel:${v.mechanicPhone.replace(/\s+/g,"")}">📞 Mechanik</a>` : ""}
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    `}
+  `;
+}
+
+// ===================== MODAL DODAWANIA / EDYCJI POJAZDU + CEPIK =====================
+function openVehicleModal(editId = null) {
+  editingVehicleId = editId;
+  cepikLastLog = "";
+  cepikCandidates = [];
+  const v = editId ? (state.vehicles || []).find(x => x.id === editId) : null;
+  renderVehicleModal(v);
+  document.getElementById("vehicleModal").classList.add("open");
+}
+
+function renderVehicleModal(v = null) {
+  const mechanics = state.contacts.filter(c => c.spec === "Mechanik / Warsztat" || c.spec === "Inny serwis" || true);
+  document.getElementById("vehicleModalContent").innerHTML = `
+    <div class="modal-head">
+      <h2 style="margin:0;font-size:1.15rem;">${v ? "✏️ Edytuj pojazd i dane CEPiK" : "🚗 Dodaj pojazd i pobierz dane z CEPiK"}</h2>
+      <button class="close-btn" onclick="closeModal('vehicleModal')">✕</button>
+    </div>
+
+    <div class="cepik-box">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <strong style="font-size:0.9rem;color:#1e3a8a;">🇵🇱 Pobieranie danych pojazdu z CEPiK / Dekoder VIN</strong>
+        <a class="btn btn-soft btn-sm" target="_blank" href="https://historiapojazdu.gov.pl/" onclick="const vin=document.getElementById('vehVin')?.value; if(vin) copyText(vin,'Skopiowano VIN – wklej na historiapojazdu.gov.pl');">🌐 Otwórz historiapojazdu.gov.pl</a>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Numer rejestracyjny *</label><input id="vehPlate" value="${esc(v?.plate)}" placeholder="np. SCZ 12345" style="text-transform:uppercase;font-weight:800;"></div>
+        <div class="field"><label>Numer VIN (17 znaków)</label><input id="vehVin" value="${esc(v?.vin)}" maxlength="17" placeholder="np. WVWZZZ1KZ..." style="text-transform:uppercase;font-family:monospace;"></div>
+        <div class="field"><label>Data pierwszej rejestracji</label><input type="date" id="vehFirstReg" value="${esc(v?.firstRegDate)}"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:11px;">
+        <button class="btn btn-primary btn-sm" id="btnCepikFetch" ${cepikBusy?"disabled":""} onclick="fetchCepikData()">${cepikBusy ? "⏳ Pobieranie..." : "🔍 Pobierz dane z CEPiK / Dekoduj VIN"}</button>
+        <button class="btn btn-success btn-sm" onclick="document.getElementById('cepikReportFile').click()">📄 Wgraj raport PDF z historiapojazdu.gov.pl</button>
+        <button class="btn btn-soft btn-sm" onclick="toggleCepikPasteBox()">📋 Wklej tekst raportu CEPiK</button>
+        <input type="file" id="cepikReportFile" accept=".pdf,.txt" class="hidden" onchange="importCepikReportFile(this.files[0])">
+      </div>
+      <div id="cepikPasteWrap" class="hidden" style="margin-top:10px;">
+        <textarea id="cepikPasteText" rows="3" style="width:100%;padding:9px;border-radius:10px;border:1.5px solid #93c5fd;font-size:0.8rem;" placeholder="Zaznacz i wklej tekst ze strony historiapojazdu.gov.pl (automatycznie wyciągnie datę badania technicznego, polisy OC, przebieg, markę, model i silnik)..."></textarea>
+        <button class="btn btn-primary btn-sm" style="margin-top:6px;" onclick="parsePastedCepikText()">⚡ Odczytaj daty i dane z tekstu</button>
+      </div>
+      <div id="cepikCandidatesBox" style="margin-top:8px;"></div>
+      <pre id="cepikLogBox" class="smtp-console ${cepikLastLog ? "" : "hidden"}" style="margin-top:8px;max-height:145px;">${esc(cepikLastLog)}</pre>
+    </div>
+
+    <div class="form-grid">
+      <div class="field"><label>Typ pojazdu</label>
+        <select id="vehType">
+          ${VEHICLE_TYPES.map(t => `<option value="${t.id}" ${(v?.vehicleType||"osobowy")===t.id?"selected":""}>${t.label}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field"><label>Marka *</label><input id="vehBrand" value="${esc(v?.brand)}" placeholder="np. Volkswagen"></div>
+      <div class="field"><label>Model *</label><input id="vehModel" value="${esc(v?.model)}" placeholder="np. Passat B8"></div>
+      <div class="field"><label>Rok produkcji</label><input type="number" id="vehYear" value="${esc(v?.year)}" placeholder="np. 2019"></div>
+      <div class="field"><label>Rodzaj paliwa</label>
+        <select id="vehFuel">
+          ${["","Benzyna","Diesel (ON)","Benzyna + LPG","Hybryda","Hybryda Plug-in","Elektryczny","CNG"].map(f => `<option value="${f}" ${(v?.fuel||"")===f?"selected":""}>${f || "— wybierz —"}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field"><label>Pojemność silnika (cm³)</label><input type="number" id="vehEngineCc" value="${esc(v?.engineCc)}" placeholder="np. 1968"></div>
+      <div class="field"><label>Moc silnika (kW)</label><input type="number" id="vehPowerKw" value="${esc(v?.powerKw)}" placeholder="np. 110"></div>
+      <div class="field"><label>Aktualny przebieg (km)</label><input type="number" id="vehMileage" value="${esc(v?.mileageKm)}" placeholder="np. 142500"></div>
+      <input type="hidden" id="vehVoiv" value="${esc(v?.voivodeship)}">
+    </div>
+
+    <div style="margin-top:14px;padding:13px;background:#fefce8;border:1.5px solid #fde047;border-radius:14px;">
+      <strong style="font-size:0.86rem;color:#854d0e;display:block;margin-bottom:8px;">📅 Pilnowane terminy: Badanie techniczne (SKP) i Ubezpieczenie OC/AC</strong>
+      <div class="form-grid">
+        <div class="field"><label>Badanie techniczne ważne do (SKP)</label><input type="date" id="vehBtExpiry" value="${esc(v?.btExpiry)}"></div>
+        <div class="field"><label>Ubezpieczenie OC/AC ważne do</label><input type="date" id="vehOcExpiry" value="${esc(v?.ocExpiry)}"></div>
+        <div class="field"><label>Zakres polisy</label>
+          <select id="vehScope">
+            ${["OC","OC + NNW","OC + AC","OC + AC + NNW + Assistance"].map(sc => `<option value="${sc}" ${(v?.insuranceScope||"OC")===sc?"selected":""}>${sc}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field"><label>Ubezpieczyciel</label><input id="vehInsurer" value="${esc(v?.insurer)}" placeholder="np. PZU, Warta, Allianz"></div>
+        <div class="field"><label>Numer polisy</label><input id="vehPolicyNo" value="${esc(v?.policyNumber)}" placeholder="np. POL/2026/12345"></div>
+        <div class="field"><label>Ostrzegaj dni wcześniej</label><input type="number" min="1" max="180" id="vehWarnDays" value="${v?.warningDays || state.smtp.leadDays || 40}"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;padding:13px;background:#f5f3ff;border:1px solid #e0e7ff;border-radius:14px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <strong style="font-size:0.86rem;color:#312e81;">🔧 Stały mechanik / warsztat</strong>
+        ${mechanics.length ? `
+          <select style="padding:5px 9px;border-radius:9px;border:1px solid #c7d2fe;font-size:0.79rem;" onchange="applyMechanicToVehicle(this.value)">
+            <option value="">— Wybierz z zakładki Kontakty —</option>
+            ${mechanics.map(c => `<option value="${c.id}">${esc(c.name || c.company)} (${esc(c.spec)})</option>`).join("")}
+          </select>
+        ` : ""}
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Nazwa warsztatu / mechanika</label><input id="vehMechName" value="${esc(v?.mechanicName)}" placeholder="np. Auto-Serwis Kowalski"></div>
+        <div class="field"><label>Telefon warsztatu</label><input id="vehMechPhone" value="${esc(v?.mechanicPhone)}" placeholder="+48 600 000 000"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap;">
+      ${v ? `<button class="btn btn-danger btn-sm" onclick="deleteVehicle('${v.id}')">🗑 Usuń pojazd</button>` : `<span></span>`}
+      <button class="btn btn-primary" onclick="saveVehicle()">💾 ${v ? "Zapisz zmiany pojazdu" : "Zapisz pojazd w garażu"}</button>
+    </div>
+  `;
+}
+
+function applyMechanicToVehicle(cid) {
+  const c = state.contacts.find(x => x.id === cid);
+  if (!c) return;
+  document.getElementById("vehMechName").value = c.company ? `${c.name ? c.name + " – " : ""}${c.company}` : c.name;
+  document.getElementById("vehMechPhone").value = c.phone || "";
+}
+
+function toggleCepikPasteBox() {
+  document.getElementById("cepikPasteWrap")?.classList.toggle("hidden");
+}
+
+function applyExtractedCepikFields(d) {
+  if (!d) return;
+  const setIf = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined && val !== null && String(val).trim() !== "") el.value = val; };
+  setIf("vehPlate", d.plate);
+  setIf("vehVin", d.vin);
+  setIf("vehFirstReg", d.firstRegDate);
+  setIf("vehBrand", d.brand);
+  setIf("vehModel", d.model);
+  setIf("vehYear", d.year);
+  setIf("vehFuel", d.fuel);
+  setIf("vehEngineCc", d.engineCc);
+  setIf("vehPowerKw", d.powerKw);
+  setIf("vehMileage", d.mileageKm);
+  setIf("vehBtExpiry", d.btExpiry);
+  setIf("vehOcExpiry", d.ocExpiry);
+  setIf("vehVoiv", d.voivodeship);
+  if (d.vehicleType) setIf("vehType", d.vehicleType);
+}
+
+function pickCepikCandidate(idx) {
+  const c = cepikCandidates[idx];
+  if (!c) return;
+  applyExtractedCepikFields(c);
+  showToast(`Uzupełniono z CEPiK 2.0: ${c.brand} ${c.model}`);
+}
+
+async function fetchCepikData() {
+  const plate = (document.getElementById("vehPlate")?.value || "").trim().toUpperCase();
+  const vin = (document.getElementById("vehVin")?.value || "").trim().toUpperCase();
+  const firstRegDate = document.getElementById("vehFirstReg")?.value || "";
+  if (!plate && !vin) return showToast("Wpisz numer rejestracyjny lub numer VIN.");
+
+  cepikBusy = true;
+  const btn = document.getElementById("btnCepikFetch");
+  const logBox = document.getElementById("cepikLogBox");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Łączenie z CEPiK..."; }
+  if (logBox) { logBox.classList.remove("hidden"); logBox.textContent = "[...] Łączenie z backendem CEPiK / dekoderem VIN..."; }
+
+  try {
+    const res = await callHaApi("przeglad_domu_pl/cepik_lookup", { plate, vin, firstRegDate });
+    cepikLastLog = res.transcript || "";
+    cepikCandidates = res.candidates || [];
+    if (res.data) applyExtractedCepikFields(res.data);
+    if (logBox) logBox.textContent = cepikLastLog;
+    const candBox = document.getElementById("cepikCandidatesBox");
+    if (candBox) {
+      candBox.innerHTML = cepikCandidates.length ? `
+        <div style="font-size:0.77rem;font-weight:800;color:#1e3a8a;margin-bottom:4px;">Pasujące rekordy z api.cepik.gov.pl (${cepikCandidates.length}) – kliknij, aby uzupełnić:</div>
+        ${cepikCandidates.map((c, idx) => `<span class="cand-chip" onclick="pickCepikCandidate(${idx})">🚗 ${esc(c.brand)} ${esc(c.model)} (${esc(c.year)}, ${esc(c.engineCc)} cm³, ${esc(c.powerKw)} kW, ${esc(c.fuel)})</span>`).join("")}
+      ` : "";
+    }
+    showToast("Pobrano dane z CEPiK / dekodera VIN!");
+  } catch (err) {
+    // Fallback offline w przeglądarce (poza Home Assistant)
+    const cleanPlate = plate.replace(/[^A-Z0-9]/g, "");
+    const cleanVin = vin.replace(/[^A-Z0-9]/g, "");
+    const voiv = cleanPlate ? (CLIENT_PLATE_VOIV[cleanPlate[0]] || "") : "";
+    const brand = cleanVin.length === 17 ? (CLIENT_WMI[cleanVin.slice(0,3)] || "") : "";
+    const year = cleanVin.length === 17 ? (CLIENT_VIN_YEAR[cleanVin[9]] || "") : "";
+    applyExtractedCepikFields({ plate: cleanPlate, vin: cleanVin, brand, year, voivodeship: voiv });
+    cepikLastLog = `[OFFLINE] Dekodowanie lokalne (brak aktywnego API HA: ${err.message}).\n` +
+      `[OK] Tablica: ${cleanPlate || "—"} ${voiv ? "(woj. " + voiv + ")" : ""}\n` +
+      `[OK] VIN: ${cleanVin || "—"} ${brand ? "| Marka: " + brand : ""} ${year ? "| Rok: " + year : ""}\n` +
+      `[INFO] Wewnątrz Home Assistant (v1.3.0) przycisk łączy się na żywo z api.cepik.gov.pl oraz dekoderem VIN. Możesz też wkleić tekst raportu z historiapojazdu.gov.pl.`;
+    if (logBox) logBox.textContent = cepikLastLog;
+    showToast("Zdekodowano lokalnie VIN i polską tablicę.");
+  } finally {
+    cepikBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = "🔍 Pobierz dane z CEPiK / Dekoduj VIN"; }
+  }
+}
+
+function clientParseCepikText(text) {
+  const out = {};
+  const normD = (s) => {
+    const m1 = s.match(/^(\d{2})[.\-/](\d{2})[.\-/](\d{4})$/);
+    if (m1) return `${m1[3]}-${m1[2]}-${m1[1]}`;
+    const m2 = s.match(/^(\d{4})[.\-/](\d{2})[.\-/](\d{2})$/);
+    if (m2) return `${m2[1]}-${m2[2]}-${m2[3]}`;
+    return "";
+  };
+  let m;
+  if ((m = text.match(/\b([A-HJ-NPR-Z0-9]{17})\b/))) out.vin = m[1].toUpperCase();
+  if ((m = text.match(/(?:Numer rejestracyjny|Nr rejestracyjny)[:\s]+([A-Z]{2,3}\s?[A-Z0-9]{4,5})/i))) out.plate = m[1].replace(/\s+/g,"").toUpperCase();
+  if ((m = text.match(/Marka[:\s]+([A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9\- ]{2,25})/i))) out.brand = m[1].trim().split("\n")[0];
+  if ((m = text.match(/Model[:\s]+([A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9\-/. ]{1,30})/i))) out.model = m[1].trim().split("\n")[0];
+  if ((m = text.match(/Rok produkcji[:\s]+(19\d{2}|20\d{2})/i))) out.year = Number(m[1]);
+  if ((m = text.match(/(?:Data pierwszej rejestracji|Pierwsza rejestracja)[^\d]{0,25}(\d{2}[.\-/]\d{2}[.\-/]\d{4}|\d{4}[.\-/]\d{2}[.\-/]\d{2})/i))) out.firstRegDate = normD(m[1]);
+  if ((m = text.match(/(?:Pojemność silnika|Pojemność skokowa)[^\d]{0,20}(\d{3,5})/i))) out.engineCc = Number(m[1]);
+  if ((m = text.match(/(?:Moc silnika|Moc netto)[^\d]{0,20}(\d{2,4})\s*kW/i))) out.powerKw = Number(m[1]);
+  if ((m = text.match(/(?:Badanie techniczne)[^\n\d]{0,55}(\d{2}[.\-/]\d{2}[.\-/]\d{4}|\d{4}[.\-/]\d{2}[.\-/]\d{2})/i))) out.btExpiry = normD(m[1]);
+  if ((m = text.match(/(?:Polisa OC|Ubezpieczenie OC)[^\n\d]{0,55}(\d{2}[.\-/]\d{2}[.\-/]\d{4}|\d{4}[.\-/]\d{2}[.\-/]\d{2})/i))) out.ocExpiry = normD(m[1]);
+  const odos = [...text.matchAll(/(?:Stan licznika|Przebieg)[^\d]{0,20}([\d ]{3,9})\s*km/gi)].map(x => Number(x[1].replace(/\D/g,""))).filter(Boolean);
+  if (odos.length) out.mileageKm = Math.max(...odos);
+  return out;
+}
+
+async function parsePastedCepikText() {
+  const txt = document.getElementById("cepikPasteText")?.value || "";
+  if (!txt.trim()) return showToast("Wklej najpierw treść raportu ze strony historiapojazdu.gov.pl.");
+  try {
+    const res = await callHaApi("przeglad_domu_pl/cepik_parse_report", { text: txt });
+    if (res.ok && res.extracted) {
+      applyExtractedCepikFields(res.extracted);
+      showToast(`Odczytano ${res.count} pól z raportu CEPiK!`);
+      return;
+    }
+  } catch (e) {}
+  const local = clientParseCepikText(txt);
+  const cnt = Object.keys(local).length;
+  if (cnt > 0) { applyExtractedCepikFields(local); showToast(`Odczytano ${cnt} pól z tekstu raportu CEPiK!`); }
+  else showToast("Nie rozpoznano pól raportu w podanym tekście.");
+}
+
+async function importCepikReportFile(file) {
+  if (!file) return;
+  if (file.name.toLowerCase().endsWith(".txt")) {
+    const txt = await file.text();
+    document.getElementById("cepikPasteText").value = txt;
+    await parsePastedCepikText();
+    return;
+  }
+  // PDF -> wyślij do backendu Home Assistant
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const b64 = String(reader.result).split(",")[1] || "";
+    try {
+      const res = await callHaApi("przeglad_domu_pl/cepik_parse_report", { pdfBase64: b64 });
+      if (res.ok && res.extracted) {
+        applyExtractedCepikFields(res.extracted);
+        showToast(`Zaimportowano ${res.count} pól z raportu PDF CEPiK!`);
+      } else {
+        showToast(res.error || "Nie udało się odczytać PDF – użyj opcji „Wklej tekst raportu CEPiK”.");
+      }
+    } catch (err) {
+      showToast("Parser PDF działa wewnątrz Home Assistant (v1.3.0). Użyj opcji „Wklej tekst raportu CEPiK”.");
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveVehicle() {
+  const plate = (document.getElementById("vehPlate").value || "").trim().toUpperCase();
+  const brand = (document.getElementById("vehBrand").value || "").trim();
+  const model = (document.getElementById("vehModel").value || "").trim();
+  if (!plate && !brand) return showToast("Podaj przynajmniej numer rejestracyjny lub markę pojazdu.");
+
+  const data = {
+    plate: plate || "POJAZD",
+    vin: (document.getElementById("vehVin").value || "").trim().toUpperCase(),
+    firstRegDate: document.getElementById("vehFirstReg").value || "",
+    vehicleType: document.getElementById("vehType").value || "osobowy",
+    brand,
+    model,
+    year: document.getElementById("vehYear").value ? Number(document.getElementById("vehYear").value) : "",
+    fuel: document.getElementById("vehFuel").value || "",
+    engineCc: document.getElementById("vehEngineCc").value ? Number(document.getElementById("vehEngineCc").value) : "",
+    powerKw: document.getElementById("vehPowerKw").value ? Number(document.getElementById("vehPowerKw").value) : "",
+    mileageKm: document.getElementById("vehMileage").value ? Number(document.getElementById("vehMileage").value) : "",
+    voivodeship: document.getElementById("vehVoiv").value || "",
+    btExpiry: document.getElementById("vehBtExpiry").value || "",
+    ocExpiry: document.getElementById("vehOcExpiry").value || "",
+    insuranceScope: document.getElementById("vehScope").value || "OC",
+    insurer: document.getElementById("vehInsurer").value.trim(),
+    policyNumber: document.getElementById("vehPolicyNo").value.trim(),
+    warningDays: Math.max(1, Number(document.getElementById("vehWarnDays").value || 40)),
+    mechanicName: document.getElementById("vehMechName").value.trim(),
+    mechanicPhone: document.getElementById("vehMechPhone").value.trim()
+  };
+
+  state.vehicles ||= [];
+  if (editingVehicleId) {
+    const idx = state.vehicles.findIndex(x => x.id === editingVehicleId);
+    if (idx >= 0) state.vehicles[idx] = { ...state.vehicles[idx], ...data };
+  } else {
+    state.vehicles.push({ id: uid("veh"), ...data });
+  }
+  await saveState();
+  closeModal("vehicleModal");
+  renderAll();
+  showToast(editingVehicleId ? "Zaktualizowano dane pojazdu!" : "Dodano pojazd do garażu!");
+}
+
+async function deleteVehicle(id) {
+  if (!confirm("Usunąć ten pojazd oraz powiązaną historię napraw?")) return;
+  state.vehicles = (state.vehicles || []).filter(v => v.id !== id);
+  state.vehicleHistory = (state.vehicleHistory || []).filter(h => h.vehicleId !== id);
+  await saveState();
+  closeModal("vehicleModal");
+  renderAll();
+  showToast("Usunięto pojazd.");
+}
+
+// ===================== MODAL HISTORII NAPRAW, BT I OC POJAZDU (Z BRAMKĄ KOSZTU) =====================
+let vehUploadFiles = [];
+
+function openVehicleHistory(vehId, editRecId = null, preselectCat = "naprawa") {
+  const v = (state.vehicles || []).find(x => x.id === vehId);
+  if (!v) return;
+  const recs = getVehicleRecords(vehId);
+  const rec = editRecId ? (state.vehicleHistory || []).find(r => r.id === editRecId) : null;
+  vehUploadFiles = [];
+
+  const catVal = rec ? rec.category : preselectCat;
+  const initDate = rec ? rec.date : isoOffset(0);
+  const initPrice = rec ? (rec.price || "") : "";
+  const initMileage = rec ? (rec.mileageKm || v.mileageKm || "") : (v.mileageKm || "");
+  const initWorkshop = rec ? (rec.workshop || v.mechanicName || "") : (v.mechanicName || "");
+  const initDesc = rec ? (rec.description || "") : "";
+  const initNextExp = rec ? (rec.newExpiry || "") : (catVal === "bt" || catVal === "oc" ? addMonthsISO(isoOffset(0), 12) : "");
+  const existingFiles = rec ? [...(rec.files || [])] : [];
+
+  document.getElementById("vehicleHistoryModalContent").innerHTML = `
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;gap:12px;">
+        ${SVGS[getVehicleTypeMeta(v.vehicleType).icon] || SVGS.car}
+        <div>
+          <h2 style="margin:0;font-size:1.15rem;">${esc(v.brand)} ${esc(v.model)} (${esc(v.plate)})</h2>
+          <div style="font-size:0.78rem;color:var(--muted);">Historia napraw, serwisu, badań technicznych (SKP) i polis OC/AC</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeModal('vehicleHistoryModal')">✕</button>
+    </div>
+
+    <div style="background:#f8fafc;border-radius:16px;padding:15px;margin-bottom:16px;border:1px solid var(--border);">
+      <h3 style="margin:0 0 10px;font-size:0.96rem;">${rec ? "🔓 Edytuj / zatwierdź wpis pojazdu" : "➕ Zarejestruj naprawę, serwis, badanie SKP lub polisę OC/AC"}</h3>
+      <div class="form-grid">
+        <div class="field"><label>Rodzaj wpisu</label>
+          <select id="vrCat" onchange="toggleVehExpiryField()">
+            ${VEHICLE_RECORD_CATS.map(c => `<option value="${c.id}" ${catVal===c.id?"selected":""}>${c.label}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field"><label>Data</label><input type="date" id="vrDate" value="${initDate}"></div>
+        <div class="field"><label>Przebieg (km)</label><input type="number" id="vrMileage" value="${esc(initMileage)}" placeholder="np. 145000"></div>
+        <div class="field"><label>Ostateczna cena (PLN) – wymagana do zatwierdzenia</label><input type="number" min="0" step="0.01" id="vrPrice" value="${initPrice}" placeholder="np. 480" oninput="refreshVehApprovalGate('${rec ? rec.id : ""}')"></div>
+        <div class="field"><label>Warsztat / SKP / Ubezpieczyciel</label><input id="vrWorkshop" value="${esc(initWorkshop)}" placeholder="np. Auto-Serwis / PZU"></div>
+        <div class="field ${catVal==="bt"||catVal==="oc"?"":"hidden"}" id="vrExpiryWrap">
+          <label>Nowa data ważności BT / OC do (zaktualizuje kartę pojazdu)</label>
+          <input type="date" id="vrNewExpiry" value="${esc(initNextExp)}">
+        </div>
+        <div class="field" style="grid-column:1/-1;"><label>Opis naprawy / wymienione części / nr polisy lub zaświadczenia SKP</label>
+          <textarea id="vrDesc" rows="2" placeholder="np. Wymiana oleju 5W30 + filtry oleju, powietrza i kabinowy, klocki hamulcowe przód">${esc(initDesc)}</textarea>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label style="display:block;font-size:0.8rem;font-weight:800;margin-bottom:6px;">Załączniki (faktura, paragon, polisa OC/AC PDF, zaświadczenie SKP) – wymagane do zatwierdzenia kosztu</label>
+        <div class="dropzone" onclick="document.getElementById('vrFileInput').click()">
+          📎 Kliknij, aby wgrać fakturę / polisę / protokół (zapis bez limitu w IndexedDB)
+          <input type="file" id="vrFileInput" multiple class="hidden" onchange="handleVehFilesPicked(this.files, '${rec ? rec.id : ""}')">
+        </div>
+        <div id="vrFilesList" style="margin-top:8px;">
+          ${existingFiles.map(f => `<span class="file-chip">📎 ${esc(f.name)} (${fmtBytes(f.size)})</span>`).join("")}
+        </div>
+      </div>
+
+      <div id="vrApprovalBox" style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:0.83rem;font-weight:700;"></div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <button id="btnVehApproveSave" class="btn btn-success" onclick="saveVehicleRecord('${v.id}','${rec ? rec.id : ""}',true)">✔ Zatwierdź koszt i zapisz wpis</button>
+        <button class="btn btn-soft" onclick="saveVehicleRecord('${v.id}','${rec ? rec.id : ""}',false)">💾 Zapisz roboczo (bez zatwierdzania kosztu)</button>
+      </div>
+    </div>
+
+    <div class="panel-header" style="margin-bottom:8px;">
+      <h3 style="margin:0;font-size:0.96rem;">📜 Książka serwisowa i dokumenty (${recs.length})</h3>
+      <select style="padding:5px 9px;border-radius:9px;border:1px solid #cbd5e1;font-size:0.79rem;" onchange="vehHistFilterCat=this.value;openVehicleHistory('${v.id}')">
+        <option value="all">Wszystkie kategorie</option>
+        ${VEHICLE_RECORD_CATS.map(c => `<option value="${c.id}" ${vehHistFilterCat===c.id?"selected":""}>${c.label}</option>`).join("")}
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Data / Przebieg</th><th>Kategoria i opis</th><th>Koszt</th><th>Załączniki</th><th>Akcja</th></tr></thead>
+        <tbody>
+          ${recs.filter(r => vehHistFilterCat === "all" || r.category === vehHistFilterCat).map(r => {
+            const cmeta = VEHICLE_RECORD_CATS.find(c => c.id === r.category) || VEHICLE_RECORD_CATS[0];
+            return `<tr>
+              <td><strong>${r.date}</strong>${r.mileageKm ? `<div style="font-size:0.74rem;color:var(--muted);">${Number(r.mileageKm).toLocaleString("pl-PL")} km</div>` : ""}</td>
+              <td>
+                <span class="pill ${cmeta.pill}" style="font-size:0.7rem;">${cmeta.label}</span>
+                <div style="font-size:0.82rem;margin-top:3px;"><strong>${esc(r.workshop || "")}</strong> ${esc(r.description || "")}</div>
+              </td>
+              <td>${r.approved ? `<span class="pill pill-ok">✔ ${fmtPLN(r.price)}</span>` : `<span class="pill pill-pending">🔒 Oczekuje (${fmtPLN(r.price)})</span>`}</td>
+              <td>${(r.files || []).map(f => `
+                <span class="file-chip">
+                  📎 <a href="#" onclick="event.preventDefault();previewFile('${f.id}')">${esc(f.name)}</a>
+                  <button class="btn btn-soft btn-sm" style="padding:2px 5px;color:#dc2626" onclick="deleteFileFromVehicleRecord('${v.id}','${r.id}','${f.id}')">✕</button>
+                </span>`).join("") || "Brak"}</td>
+              <td><button class="btn btn-soft btn-sm" onclick="openVehicleHistory('${v.id}','${r.id}')">${r.approved ? "Edytuj" : "Zatwierdź"}</button></td>
+            </tr>`;
+          }).join("") || `<tr><td colspan="5" style="text-align:center;padding:18px;color:var(--muted);">Brak wpisów w książce serwisowej tego pojazdu.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById("vehicleHistoryModal").classList.add("open");
+  refreshVehApprovalGate(rec ? rec.id : "");
+}
+
+function toggleVehExpiryField() {
+  const cat = document.getElementById("vrCat")?.value;
+  const wrap = document.getElementById("vrExpiryWrap");
+  const inp = document.getElementById("vrNewExpiry");
+  const isDue = cat === "bt" || cat === "oc";
+  if (wrap) wrap.classList.toggle("hidden", !isDue);
+  if (isDue && inp && !inp.value) inp.value = addMonthsISO(document.getElementById("vrDate")?.value || isoOffset(0), 12);
+}
+
+function handleVehFilesPicked(fileList, recId) {
+  for (const f of fileList) vehUploadFiles.push(f);
+  const rec = recId ? (state.vehicleHistory || []).find(r => r.id === recId) : null;
+  const existing = rec ? (rec.files || []) : [];
+  document.getElementById("vrFilesList").innerHTML = [
+    ...existing.map(f => `<span class="file-chip">📎 ${esc(f.name)} (${fmtBytes(f.size)})</span>`),
+    ...vehUploadFiles.map(f => `<span class="file-chip" style="background:#dcfce7">🆕 ${esc(f.name)} (${fmtBytes(f.size)})</span>`)
+  ].join("");
+  refreshVehApprovalGate(recId);
+}
+
+function refreshVehApprovalGate(recId) {
+  const rec = recId ? (state.vehicleHistory || []).find(r => r.id === recId) : null;
+  const totalFiles = (rec ? (rec.files || []).length : 0) + vehUploadFiles.length;
+  const price = Number(document.getElementById("vrPrice")?.value || 0);
+  const canApprove = price > 0 && totalFiles > 0;
+  const box = document.getElementById("vrApprovalBox");
+  const btn = document.getElementById("btnVehApproveSave");
+  if (!box || !btn) return;
+  btn.disabled = !canApprove;
+  if (canApprove) {
+    box.style.background = "#dcfce7"; box.style.color = "#166534";
+    box.textContent = `✅ Warunki spełnione: ostateczna cena (${fmtPLN(price)}) + załączniki (${totalFiles}). Możesz zatwierdzić koszt!`;
+  } else {
+    box.style.background = "#ffedd5"; box.style.color = "#9a3412";
+    const missing = [];
+    if (price <= 0) missing.push("ostatecznej ceny (> 0 zł)");
+    if (totalFiles === 0) missing.push("wgranego pliku faktury / polisy / protokołu");
+    box.textContent = `🔒 Bramka zatwierdzania kosztu: brakuje ${missing.join(" oraz ")}.`;
+  }
+}
+
+async function saveVehicleRecord(vehId, recId, wantApprove) {
+  const category = document.getElementById("vrCat").value;
+  const date = document.getElementById("vrDate").value || isoOffset(0);
+  const mileageKm = document.getElementById("vrMileage").value ? Number(document.getElementById("vrMileage").value) : "";
+  const price = Number(document.getElementById("vrPrice").value || 0);
+  const workshop = document.getElementById("vrWorkshop").value.trim();
+  const description = document.getElementById("vrDesc").value.trim();
+  const newExpiry = document.getElementById("vrNewExpiry")?.value || "";
+
+  const uploadedMeta = [];
+  for (const file of vehUploadFiles) {
+    const fid = uid("vfile");
+    await idbPut("files", { id: fid, name: file.name, type: file.type || "application/octet-stream", size: file.size, blob: file, uploadedAt: isoOffset(0) });
+    uploadedMeta.push({ id: fid, name: file.name, type: file.type || "application/octet-stream", size: file.size });
+  }
+
+  state.vehicleHistory ||= [];
+  let rec = recId ? state.vehicleHistory.find(r => r.id === recId) : null;
+  if (rec) {
+    rec.category = category; rec.date = date; rec.mileageKm = mileageKm; rec.price = price;
+    rec.workshop = workshop; rec.description = description; rec.newExpiry = newExpiry;
+    rec.files = [...(rec.files || []), ...uploadedMeta];
+    rec.approved = Boolean(wantApprove && price > 0 && rec.files.length > 0);
+  } else {
+    const approved = Boolean(wantApprove && price > 0 && uploadedMeta.length > 0);
+    state.vehicleHistory.unshift({ id: uid("vrec"), vehicleId: vehId, category, date, mileageKm, price, approved, workshop, description, newExpiry, files: uploadedMeta });
+  }
+
+  // Zaktualizuj automatycznie przebieg pojazdu oraz datę BT lub OC na karcie pojazdu
+  const veh = (state.vehicles || []).find(v => v.id === vehId);
+  if (veh) {
+    if (mileageKm && (!veh.mileageKm || Number(mileageKm) > Number(veh.mileageKm))) veh.mileageKm = Number(mileageKm);
+    if (category === "bt" && newExpiry) veh.btExpiry = newExpiry;
+    if (category === "oc" && newExpiry) veh.ocExpiry = newExpiry;
+  }
+
+  await saveState();
+  closeModal("vehicleHistoryModal");
+  renderAll();
+  showToast(wantApprove ? "Zatwierdzono koszt i zapisano wpis w książce pojazdu!" : "Zapisano roboczo (oczekuje na zatwierdzenie kosztu).");
+}
+
+async function deleteFileFromVehicleRecord(vehId, recId, fileId) {
+  const rec = (state.vehicleHistory || []).find(r => r.id === recId);
+  if (!rec) return;
+  rec.files = (rec.files || []).filter(f => f.id !== fileId);
+  let revoked = false;
+  if (rec.approved && rec.files.length === 0) { rec.approved = false; revoked = true; }
+  await idbDelete("files", fileId);
+  await saveState();
+  openVehicleHistory(vehId);
+  renderAll();
+  showToast(revoked ? "Usunięto ostatni plik – cofnięto zatwierdzenie kosztu!" : "Usunięto załącznik.");
+}
+
 // ===================== WIDOK 2: HISTORIA I ARCHIWUM =====================
 async function renderHistory() {
   const el = document.getElementById("tab-history");
@@ -1194,39 +2014,56 @@ async function renderHistory() {
 // ===================== WIDOK 3: WYDATKI + DIAGRAMY SVG =====================
 function renderExpenses() {
   const el = document.getElementById("tab-expenses");
-  const approved = state.history.filter(h => h.approved);
-  const pending = state.history.filter(h => !h.approved);
-  const totalApproved = approved.reduce((s, h) => s + Number(h.price || 0), 0);
-  const curYear = new Date().getFullYear();
-  const thisYearSpend = approved.filter(h => h.date.startsWith(String(curYear))).reduce((s, h) => s + Number(h.price || 0), 0);
+  const homeApproved = state.history.filter(h => h.approved);
+  const homePending = state.history.filter(h => !h.approved);
+  const vehApproved = (state.vehicleHistory || []).filter(h => h.approved);
+  const vehPending = (state.vehicleHistory || []).filter(h => !h.approved);
 
-  const annualAvg = state.inspections.reduce((sum, insp) => {
-    const lastApp = approved.filter(h => h.inspectionId === insp.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
-    const p = lastApp ? Number(lastApp.price) : 0;
-    return sum + (p * 12 / Number(insp.intervalMonths || 12));
+  const activeApproved = expenseScope === "home" ? homeApproved : expenseScope === "vehicles" ? vehApproved : [...homeApproved, ...vehApproved];
+  const activePending = expenseScope === "home" ? homePending : expenseScope === "vehicles" ? vehPending : [...homePending, ...vehPending];
+
+  const totalApproved = activeApproved.reduce((s, h) => s + Number(h.price || 0), 0);
+  const curYear = new Date().getFullYear();
+  const thisYearSpend = activeApproved.filter(h => (h.date || "").startsWith(String(curYear))).reduce((s, h) => s + Number(h.price || 0), 0);
+
+  const homeAnnualAvg = state.inspections.reduce((sum, insp) => {
+    const lastApp = homeApproved.filter(h => h.inspectionId === insp.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    return sum + ((lastApp ? Number(lastApp.price) : 0) * 12 / Number(insp.intervalMonths || 12));
   }, 0);
+  const vehAnnualAvg = (state.vehicles || []).reduce((sum, v) => {
+    const lastBt = vehApproved.filter(h => h.vehicleId === v.id && h.category === "bt").sort((a,b)=>b.date.localeCompare(a.date))[0];
+    const lastOc = vehApproved.filter(h => h.vehicleId === v.id && h.category === "oc").sort((a,b)=>b.date.localeCompare(a.date))[0];
+    return sum + Number(lastBt?.price || 0) + Number(lastOc?.price || 0);
+  }, 0);
+  const annualAvg = expenseScope === "home" ? homeAnnualAvg : expenseScope === "vehicles" ? vehAnnualAvg : (homeAnnualAvg + vehAnnualAvg);
 
   const yearsMap = {};
   for (let y = curYear - 2; y <= curYear; y++) yearsMap[y] = { val: 0, forecast: false };
-  approved.forEach(h => {
-    const y = Number(h.date.slice(0, 4));
+  activeApproved.forEach(h => {
+    const y = Number((h.date || "").slice(0, 4));
+    if (!y) return;
     if (!yearsMap[y]) yearsMap[y] = { val: 0, forecast: false };
     yearsMap[y].val += Number(h.price || 0);
   });
   for (let y = curYear + 1; y <= curYear + 2; y++) {
     let fSum = 0;
-    state.inspections.forEach(insp => {
-      const st = getInspectionStatus(insp);
-      const lastApp = approved.filter(h => h.inspectionId === insp.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
-      const price = lastApp ? Number(lastApp.price) : 0;
-      let dt = st.nextDate;
-      for (let k = 0; k < 15; k++) {
-        const dy = Number(dt.slice(0, 4));
-        if (dy === y) fSum += price;
-        if (dy > y) break;
-        dt = addMonthsISO(dt, insp.intervalMonths);
-      }
-    });
+    if (expenseScope !== "vehicles") {
+      state.inspections.forEach(insp => {
+        const st = getInspectionStatus(insp);
+        const lastApp = homeApproved.filter(h => h.inspectionId === insp.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
+        const price = lastApp ? Number(lastApp.price) : 0;
+        let dt = st.nextDate;
+        for (let k = 0; k < 15; k++) {
+          const dy = Number(dt.slice(0, 4));
+          if (dy === y) fSum += price;
+          if (dy > y) break;
+          dt = addMonthsISO(dt, insp.intervalMonths);
+        }
+      });
+    }
+    if (expenseScope !== "home") {
+      fSum += vehAnnualAvg;
+    }
     yearsMap[y] = { val: Math.round(fSum), forecast: true };
   }
 
@@ -1251,15 +2088,25 @@ function renderExpenses() {
     </svg>
   `;
 
-  const palette = ["#f97316","#3b82f6","#6366f1","#14b8a6","#9333ea","#0ea5e9","#ec4899","#eab308"];
-  const byInsp = state.inspections.map((insp, idx) => {
-    const sum = approved.filter(h => h.inspectionId === insp.id).reduce((s,h)=>s+Number(h.price||0),0);
-    return { name: insp.name, sum, color: palette[idx % palette.length] };
-  }).filter(x => x.sum > 0);
+  const palette = ["#f97316","#3b82f6","#6366f1","#14b8a6","#9333ea","#0ea5e9","#ec4899","#eab308","#10b981","#ef4444"];
+  const catBreakdown = [];
+  if (expenseScope !== "vehicles") {
+    state.inspections.forEach(insp => {
+      const sum = homeApproved.filter(h => h.inspectionId === insp.id).reduce((s,h)=>s+Number(h.price||0),0);
+      if (sum > 0) catBreakdown.push({ name: `🏠 ${insp.name}`, sum });
+    });
+  }
+  if (expenseScope !== "home") {
+    (state.vehicles || []).forEach(v => {
+      const sum = vehApproved.filter(h => h.vehicleId === v.id).reduce((s,h)=>s+Number(h.price||0),0);
+      if (sum > 0) catBreakdown.push({ name: `🚗 ${v.brand} ${v.model} (${v.plate})`, sum });
+    });
+  }
+  const byCat = catBreakdown.map((c, idx) => ({ ...c, color: palette[idx % palette.length] }));
 
   let cumulative = 0;
   const r = 68, cx = 95, cy = 95, circ = 2 * Math.PI * r;
-  const donutSegs = byInsp.map(item => {
+  const donutSegs = byCat.map(item => {
     const frac = totalApproved > 0 ? item.sum / totalApproved : 0;
     const dash = frac * circ;
     const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="transparent" stroke="${item.color}" stroke-width="26"
@@ -1269,11 +2116,19 @@ function renderExpenses() {
   }).join("");
 
   el.innerHTML = `
+    <div class="panel-header" style="margin-bottom:14px;">
+      <h2 class="panel-title">💰 Statystyka wydatków (Dom i Pojazdy)</h2>
+      <div class="view-switch">
+        <button class="${expenseScope==="all"?"active":""}" onclick="expenseScope='all';renderExpenses()">Wszystkie</button>
+        <button class="${expenseScope==="home"?"active":""}" onclick="expenseScope='home';renderExpenses()">🏠 Tylko Dom</button>
+        <button class="${expenseScope==="vehicles"?"active":""}" onclick="expenseScope='vehicles';renderExpenses()">🚗 Tylko Pojazdy</button>
+      </div>
+    </div>
     <div class="kpi-grid">
       <div class="kpi-card" style="background:linear-gradient(135deg,#ecfdf5,#a7f3d0);"><div class="kpi-ico">${SVGS.tabExp}</div><div><div class="kpi-label">Suma zatwierdzonych</div><div class="kpi-val">${fmtPLN(totalApproved)}</div><div class="kpi-sub">Wyłącznie z ceną i plikiem</div></div></div>
       <div class="kpi-card" style="background:linear-gradient(135deg,#eef2ff,#c7d2fe);"><div class="kpi-ico">${SVGS.tabCal}</div><div><div class="kpi-label">Wydatki w ${curYear} r.</div><div class="kpi-val">${fmtPLN(thisYearSpend)}</div><div class="kpi-sub">Zatwierdzone w tym roku</div></div></div>
-      <div class="kpi-card" style="background:linear-gradient(135deg,#faf5ff,#e9d5ff);"><div class="kpi-ico">${SVGS.building}</div><div><div class="kpi-label">Średni koszt roczny</div><div class="kpi-val">${fmtPLN(Math.round(annualAvg))}</div><div class="kpi-sub">Po rozbiciu cykli wieloletnich</div></div></div>
-      <div class="kpi-card" style="background:linear-gradient(135deg,#fffbeb,#fde68a);"><div class="kpi-ico">${SVGS.tabHist}</div><div><div class="kpi-label">Oczekuje na plik/cenę</div><div class="kpi-val">${pending.length}</div><div class="kpi-sub">Nie wliczane przed zatwierdzeniem</div></div></div>
+      <div class="kpi-card" style="background:linear-gradient(135deg,#faf5ff,#e9d5ff);"><div class="kpi-ico">${SVGS.building}</div><div><div class="kpi-label">Stały koszt roczny</div><div class="kpi-val">${fmtPLN(Math.round(annualAvg))}</div><div class="kpi-sub">Przeglądy + BT + OC/AC</div></div></div>
+      <div class="kpi-card" style="background:linear-gradient(135deg,#fffbeb,#fde68a);"><div class="kpi-ico">${SVGS.tabHist}</div><div><div class="kpi-label">Oczekuje na plik/cenę</div><div class="kpi-val">${activePending.length}</div><div class="kpi-sub">Nie wliczane przed zatwierdzeniem</div></div></div>
     </div>
     <div class="charts-grid">
       <div class="panel"><h3 class="panel-title" style="margin-bottom:12px;">📊 Wydatki roczne i prognoza (PLN)</h3>${barSvg}</div>
@@ -1287,7 +2142,7 @@ function renderExpenses() {
             <text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="13" fill="#1e293b" font-weight="900">${fmtPLN(totalApproved)}</text>
           </svg>
           <div style="flex:1;min-width:170px;">
-            ${byInsp.map(item => `
+            ${byCat.map(item => `
               <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.82rem;margin-bottom:6px;gap:8px;">
                 <span style="display:flex;align-items:center;gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:${item.color};display:inline-block;"></span>${esc(item.name)}</span>
                 <strong>${fmtPLN(item.sum)}</strong>
@@ -1300,38 +2155,80 @@ function renderExpenses() {
   `;
 }
 
-// ===================== WIDOK 4: KALENDARZ (GOOGLE, APPLE, MICROSOFT) =====================
-function googleCalUrl(insp, nextDate) {
-  const d = nextDate.replace(/-/g, "");
-  const nextDay = addDaysISO(nextDate, 1).replace(/-/g, "");
-  const title = encodeURIComponent(`Przegląd Techniczny Domu: ${insp.name}`);
-  const details = encodeURIComponent(`Podstawa prawna: ${insp.legal}\nSerwisant: ${insp.contractor || "—"}\nUprawnienia: ${insp.licenseNumber || "—"}\nTel: ${insp.phone || "—"}`);
-  const rrule = encodeURIComponent(`RRULE:FREQ=MONTHLY;INTERVAL=${insp.intervalMonths}`);
+// ===================== WIDOK 4: KALENDARZ (DOM + POJAZDY: GOOGLE, APPLE, MICROSOFT) =====================
+function getAllCalendarItems() {
+  const items = [];
+  state.inspections.forEach(insp => {
+    const st = getInspectionStatus(insp);
+    items.push({
+      id: insp.id,
+      kind: "home",
+      title: insp.name,
+      date: st.nextDate,
+      intervalMonths: insp.intervalMonths,
+      leadDays: Number(insp.warningDays || state.smtp.leadDays || 40),
+      details: `Podstawa prawna: ${insp.legal}\nSerwisant: ${insp.contractor || "—"}\nUprawnienia: ${insp.licenseNumber || "—"}\nTel: ${insp.phone || "—"}`,
+      onClick: `openDetail('${insp.id}')`
+    });
+  });
+  (state.vehicles || []).forEach(v => {
+    const lead = Number(v.warningDays || state.smtp.leadDays || 40);
+    if (v.btExpiry) {
+      items.push({
+        id: `${v.id}_bt`,
+        kind: "vehicle_bt",
+        title: `🚗 Badanie techniczne (SKP): ${v.brand} ${v.model} (${v.plate})`,
+        date: v.btExpiry,
+        intervalMonths: 12,
+        leadDays: lead,
+        details: `Pojazd: ${v.brand} ${v.model} (${v.plate})\nVIN: ${v.vin || "—"}\nPrzebieg: ${v.mileageKm || "—"} km`,
+        onClick: `switchTab('vehicles');openVehicleHistory('${v.id}')`
+      });
+    }
+    if (v.ocExpiry) {
+      items.push({
+        id: `${v.id}_oc`,
+        kind: "vehicle_oc",
+        title: `🛡️ Ubezpieczenie ${v.insuranceScope || "OC"}: ${v.brand} ${v.model} (${v.plate})`,
+        date: v.ocExpiry,
+        intervalMonths: 12,
+        leadDays: lead,
+        details: `Pojazd: ${v.brand} ${v.model} (${v.plate})\nUbezpieczyciel: ${v.insurer || "—"}\nNr polisy: ${v.policyNumber || "—"}`,
+        onClick: `switchTab('vehicles');openVehicleHistory('${v.id}')`
+      });
+    }
+  });
+  return items.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function googleCalItemUrl(item) {
+  const d = item.date.replace(/-/g, "");
+  const nextDay = addDaysISO(item.date, 1).replace(/-/g, "");
+  const title = encodeURIComponent(`Przegląd Techniczny Domu: ${item.title}`);
+  const details = encodeURIComponent(`${item.details}\nPrzypomnienie: -${item.leadDays} dni.`);
+  const rrule = encodeURIComponent(`RRULE:FREQ=MONTHLY;INTERVAL=${item.intervalMonths || 12}`);
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${d}/${nextDay}&details=${details}&recur=${rrule}`;
 }
-function outlookUrl(insp, nextDate, is365) {
+function outlookItemUrl(item, is365) {
   const base = is365 ? "https://outlook.office.com/calendar/0/deeplink/compose" : "https://outlook.live.com/calendar/0/deeplink/compose";
-  const subject = encodeURIComponent(`Przegląd Techniczny Domu: ${insp.name}`);
-  const body = encodeURIComponent(`Podstawa prawna: ${insp.legal}\nSerwisant: ${insp.contractor || "—"}\nTel: ${insp.phone || "—"}`);
-  return `${base}?subject=${subject}&startdt=${nextDate}T09:00:00&enddt=${nextDate}T10:00:00&body=${body}`;
+  return `${base}?subject=${encodeURIComponent(item.title)}&startdt=${item.date}T09:00:00&enddt=${item.date}T10:00:00&body=${encodeURIComponent(item.details)}`;
 }
-function exportICS(singleInspId = null) {
-  const list = singleInspId ? state.inspections.filter(i => i.id === singleInspId) : state.inspections;
-  if (!list.length) return showToast("Dodaj najpierw co najmniej jeden przegląd.");
-  const lead = Number(state.smtp.leadDays || 40);
-  const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Przeglad Techniczny Domu//Home Assistant//PL","X-WR-CALNAME:Przegląd Techniczny Domu"];
-  list.forEach(insp => {
-    const st = getInspectionStatus(insp);
+function exportICS(singleId = null) {
+  const all = getAllCalendarItems();
+  const list = singleId ? all.filter(i => i.id === singleId || i.id.startsWith(singleId + "_")) : all;
+  if (!list.length) return showToast("Dodaj najpierw przegląd domu lub pojazd z datą BT/OC.");
+  const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Przeglad Techniczny Domu//Home Assistant//PL","X-WR-CALNAME:Przegląd Techniczny Domu i Pojazdy"];
+  list.forEach(item => {
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${insp.id}@przeglad-techniczny-domu`,
-      `DTSTART;VALUE=DATE:${st.nextDate.replace(/-/g, "")}`,
-      `DTEND;VALUE=DATE:${addDaysISO(st.nextDate, 1).replace(/-/g, "")}`,
-      `RRULE:FREQ=MONTHLY;INTERVAL=${insp.intervalMonths}`,
-      `SUMMARY:Przegląd Techniczny Domu – ${insp.name}`,
-      `DESCRIPTION:Podstawa prawna: ${insp.legal}\\nSerwisant: ${insp.contractor || "—"}\\nUprawnienia: ${insp.licenseNumber || "—"}\\nTel: ${insp.phone || "—"}`,
-      "BEGIN:VALARM",`TRIGGER:-P${lead}D`,"ACTION:DISPLAY",`DESCRIPTION:Za ${lead} dni termin: ${insp.name}`,"END:VALARM",
-      "BEGIN:VALARM","TRIGGER:-P7D","ACTION:DISPLAY",`DESCRIPTION:Za 7 dni termin: ${insp.name}`,"END:VALARM",
+      `UID:${item.id}@przeglad-techniczny-domu`,
+      `DTSTART;VALUE=DATE:${item.date.replace(/-/g, "")}`,
+      `DTEND;VALUE=DATE:${addDaysISO(item.date, 1).replace(/-/g, "")}`,
+      `RRULE:FREQ=MONTHLY;INTERVAL=${item.intervalMonths || 12}`,
+      `SUMMARY:${item.title}`,
+      `DESCRIPTION:${item.details.replace(/\n/g, "\\n")}`,
+      "BEGIN:VALARM",`TRIGGER:-P${item.leadDays}D`,"ACTION:DISPLAY",`DESCRIPTION:Za ${item.leadDays} dni termin: ${item.title}`,"END:VALARM",
+      "BEGIN:VALARM","TRIGGER:-P7D","ACTION:DISPLAY",`DESCRIPTION:Za 7 dni termin: ${item.title}`,"END:VALARM",
       "END:VEVENT"
     );
   });
@@ -1349,12 +2246,12 @@ function renderCalendar() {
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
   const todayISO = isoOffset(0);
   const lead = Number(state.smtp.leadDays || 40);
+  const items = getAllCalendarItems();
 
   const eventsByDate = {};
-  state.inspections.forEach(insp => {
-    const st = getInspectionStatus(insp);
-    (eventsByDate[st.nextDate] ||= []).push({ type: "due", label: `🔧 ${insp.name}`, inspId: insp.id });
-    (eventsByDate[addDaysISO(st.nextDate, -lead)] ||= []).push({ type: "mail", label: `📧 -${lead}d: ${insp.name}`, inspId: insp.id });
+  items.forEach(item => {
+    (eventsByDate[item.date] ||= []).push({ type: "due", label: item.title, onClick: item.onClick });
+    (eventsByDate[addDaysISO(item.date, -item.leadDays)] ||= []).push({ type: "mail", label: `📧 -${item.leadDays}d: ${item.title}`, onClick: item.onClick });
   });
 
   let cells = "";
@@ -1362,33 +2259,30 @@ function renderCalendar() {
   for (let d = 1; d <= daysInMonth; d++) {
     const iso = `${calYear}-${String(calMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
     const evs = eventsByDate[iso] || [];
-    cells += `<div class="cal-day ${iso===todayISO?"today":""}"><strong>${d}</strong>${evs.map(e => `<div class="cal-ev" onclick="openDetail('${e.inspId}')" style="cursor:pointer;background:${e.type==="due"?"#fee2e2":"#ede9fe"};color:${e.type==="due"?"#991b1b":"#5b21b6"}" title="${esc(e.label)}">${esc(e.label)}</div>`).join("")}</div>`;
+    cells += `<div class="cal-day ${iso===todayISO?"today":""}"><strong>${d}</strong>${evs.map(e => `<div class="cal-ev" onclick="${e.onClick}" style="cursor:pointer;background:${e.type==="due"?"#fee2e2":"#ede9fe"};color:${e.type==="due"?"#991b1b":"#5b21b6"}" title="${esc(e.label)}">${esc(e.label)}</div>`).join("")}</div>`;
   }
 
   el.innerHTML = `
     <div class="panel">
       <div class="panel-header">
-        <h2 class="panel-title">📅 Integracja z kalendarzami Google, Apple i Microsoft</h2>
+        <h2 class="panel-title">📅 Kalendarz przeglądów domu, BT i ubezpieczeń OC/AC</h2>
         <button class="btn btn-primary" onclick="exportICS()">🍎 Pobierz cały kalendarz (.ics z alarmem -${lead} dni)</button>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Przegląd</th><th>Termin</th><th>E-mail (-${lead} dni)</th><th>Dodaj do kalendarza</th></tr></thead>
+          <thead><tr><th>Wydarzenie</th><th>Termin</th><th>E-mail (-dni)</th><th>Dodaj do kalendarza</th></tr></thead>
           <tbody>
-            ${state.inspections.length ? state.inspections.map(insp => {
-              const st = getInspectionStatus(insp);
-              return `<tr>
-                <td><strong>${esc(insp.name)}</strong></td>
-                <td>${st.nextDate}</td>
-                <td><span class="pill pill-info">📧 ${addDaysISO(st.nextDate, -lead)}</span></td>
-                <td style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <a class="btn btn-soft btn-sm" target="_blank" href="${googleCalUrl(insp, st.nextDate)}">Google</a>
-                  <button class="btn btn-soft btn-sm" onclick="exportICS('${insp.id}')">Apple (.ics)</button>
-                  <a class="btn btn-soft btn-sm" target="_blank" href="${outlookUrl(insp, st.nextDate, false)}">Outlook.com</a>
-                  <a class="btn btn-soft btn-sm" target="_blank" href="${outlookUrl(insp, st.nextDate, true)}">Microsoft 365</a>
-                </td>
-              </tr>`;
-            }).join("") : `<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted);">Brak przeglądów do wyświetlenia w kalendarzu.</td></tr>`}
+            ${items.length ? items.map(item => `<tr>
+              <td><strong>${esc(item.title)}</strong></td>
+              <td>${item.date}</td>
+              <td><span class="pill pill-info">📧 ${addDaysISO(item.date, -item.leadDays)}</span></td>
+              <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                <a class="btn btn-soft btn-sm" target="_blank" href="${googleCalItemUrl(item)}">Google</a>
+                <button class="btn btn-soft btn-sm" onclick="exportICS('${item.id}')">Apple (.ics)</button>
+                <a class="btn btn-soft btn-sm" target="_blank" href="${outlookItemUrl(item, false)}">Outlook.com</a>
+                <a class="btn btn-soft btn-sm" target="_blank" href="${outlookItemUrl(item, true)}">Microsoft 365</a>
+              </td>
+            </tr>`).join("") : `<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted);">Brak terminów do wyświetlenia w kalendarzu.</td></tr>`}
           </tbody>
         </table>
       </div>
@@ -1645,7 +2539,8 @@ async function callHaSmtpApi(payload) {
 async function sendRealSmtp(verifyOnly = false) {
   if (smtpBusy) return;
   const s = state.smtp;
-  const nextSoon = state.inspections.map(i => ({ i, st: getInspectionStatus(i) })).sort((a,b)=>a.st.left-b.st.left)[0];
+  const nextSoonItem = getAllCalendarItems().map(it => ({ ...it, left: daysUntil(it.date) })).sort((a,b)=>a.left-b.left)[0];
+  const nextSoon = nextSoonItem ? { i: { name: nextSoonItem.title, contractor: "", phone: "" }, st: { nextDate: nextSoonItem.date, left: nextSoonItem.left } } : null;
   const subject = verifyOnly
     ? "Test logowania SMTP (bez wysyłki)"
     : (nextSoon
@@ -1758,7 +2653,8 @@ function renderAlerts() {
   const el = document.getElementById("tab-alerts");
   const s = state.smtp;
   const presetInfo = SMTP_PRESETS[s.provider] || SMTP_PRESETS.custom;
-  const nextSoon = state.inspections.map(i => ({ i, st: getInspectionStatus(i) })).sort((a,b)=>a.st.left-b.st.left)[0];
+  const nextSoonItem = getAllCalendarItems().map(it => ({ ...it, left: daysUntil(it.date) })).sort((a,b)=>a.left-b.left)[0];
+  const nextSoon = nextSoonItem ? { i: { name: nextSoonItem.title, contractor: "", phone: "" }, st: { nextDate: nextSoonItem.date, left: nextSoonItem.left } } : null;
   const mailtoHref = `mailto:${encodeURIComponent(s.recipient || "")}?subject=${encodeURIComponent("Przegląd Techniczny Domu – przypomnienie")}&body=${encodeURIComponent(nextSoon ? `Zbliża się termin: ${nextSoon.i.name}\nData: ${nextSoon.st.nextDate}\nSerwisant: ${nextSoon.i.contractor}\nTel: ${nextSoon.i.phone}` : "")}`;
 
   // Wykryj niezgodność portu i szyfrowania (np. 465 + STARTTLS)
@@ -2226,6 +3122,8 @@ async function purgeLegacyDemoRecords(saved) {
   let changed = false;
 
   if (!Array.isArray(saved.contacts)) { saved.contacts = []; changed = true; }
+  if (!Array.isArray(saved.vehicles)) { saved.vehicles = []; changed = true; }
+  if (!Array.isArray(saved.vehicleHistory)) { saved.vehicleHistory = []; changed = true; }
   if (Array.isArray(saved.inspections)) {
     const before = saved.inspections.length;
     saved.inspections = saved.inspections.filter(i => !demoInspIds.has(i.id));
@@ -2251,6 +3149,7 @@ async function purgeLegacyDemoRecords(saved) {
 function renderAll() {
   renderNav();
   if (activeTab === "dashboard") renderDashboard();
+  if (activeTab === "vehicles") renderVehicles();
   if (activeTab === "history") renderHistory();
   if (activeTab === "expenses") renderExpenses();
   if (activeTab === "calendar") renderCalendar();

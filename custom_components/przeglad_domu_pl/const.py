@@ -112,6 +112,18 @@ INSPECTION_PRESETS: dict[str, dict[str, str | int]] = {
         "legal_basis": "PN-EN 62446 oraz art. 62 ust. 1 pkt 2 Prawa budowlanego",
         "icon": "mdi:solar-power",
     },
+    "pojazd_badanie_techniczne": {
+        "name": "Pojazd – badanie techniczne (SKP)",
+        "interval_months": 12,
+        "legal_basis": "Art. 81 ustawy Prawo o ruchu drogowym (badanie okresowe SKP)",
+        "icon": "mdi:car-wrench",
+    },
+    "pojazd_ubezpieczenie_oc": {
+        "name": "Pojazd – ubezpieczenie OC / AC",
+        "interval_months": 12,
+        "legal_basis": "Ustawa o ubezpieczeniach obowiązkowych (polisa OC)",
+        "icon": "mdi:shield-car",
+    },
     "wlasny": {
         "name": "Własny przegląd techniczny",
         "interval_months": 12,

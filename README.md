@@ -10,6 +10,15 @@ W pakiecie znajduje się wbudowany, **graficzny panel boczny („Przegląd Domu�
 
 ---
 
+## Co nowego w wersji v1.3.0
+
+* **Zakładka Pojazdy (CEPiK, historia napraw, badania techniczne SKP i ubezpieczenia OC/AC)**: pełny garaż z realistyczną polską tablicą rejestracyjną i podwójnymi pierścieniowymi miernikami terminów BT oraz OC/AC.
+* **Pobieranie danych z CEPiK (`cepik_api.py`)**: walidacja i dekodowanie VIN oraz polskiej tablicy, zapytania do publicznego `api.cepik.gov.pl` i dekodera vPIC, a także **1-klikowy import raportu PDF/TXT z `historiapojazdu.gov.pl`** (automatycznie wypełnia datę badania technicznego, datę polisy OC, przebieg, silnik i paliwo).
+* **Książka serwisowa i historia napraw** z nielimitowanym archiwum faktur/polis w IndexedDB oraz bramką zatwierdzania kosztów (cena > 0 zł + plik).
+* **Pełna integracja z Dashboardem, Wydatkami, Kalendarzem (Google/Apple/Microsoft -40 dni), Kontaktami (Mechanik / Agent OC) oraz SMTP**.
+
+---
+
 ## Co nowego w wersji v1.2.0
 
 * **Prawdziwa wysyłka poczty SMTP z backendu Home Assistant** (`smtp_api.py`) — koniec z samą symulacją w przeglądarce; integracja łączy się bezpośrednio z Twoim serwerem SMTP (SSL/TLS 465, STARTTLS 587, Hostido, Gmail, WP, Onet, Interia, Outlook, iCloud).

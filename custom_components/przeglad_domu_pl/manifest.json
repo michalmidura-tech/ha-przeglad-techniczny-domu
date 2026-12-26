@@ -1,11 +1,11 @@
 {
   "domain": "przeglad_domu_pl",
   "name": "Przegląd Techniczny Domu",
-  "version": "1.2.0",
-  "documentation": "https://github.com/TWOJ_LOGIN/ha-przeglad-techniczny-domu",
-  "issue_tracker": "https://github.com/TWOJ_LOGIN/ha-przeglad-techniczny-domu/issues",
+  "version": "1.3.0",
+  "documentation": "https://github.com/michalmidura-tech/ha-przeglad-techniczny-domu",
+  "issue_tracker": "https://github.com/michalmidura-tech/ha-przeglad-techniczny-domu/issues",
   "codeowners": [
-    "@TWOJ_LOGIN"
+    "@michalmidura-tech"
   ],
   "config_flow": true,
   "dependencies": [
